@@ -1,4 +1,4 @@
-<pre><code>
+```C#
 var connectionString = ConfigurationManager.ConnectionStrings["FargoEntities"].ConnectionString;
 
 using var productsProvider = new DevicesSqlTableDependencyProvider(connectionString, ThreadPoolScheduler.Instance, new ConsoleLogger());
@@ -26,4 +26,5 @@ using var changesSubscription = productsProvider.CreateBulkRecordChangesNotifier
           }
         });
 
-productsProvider.SubscribeToEntityChanges();</code></pre>
+productsProvider.SubscribeToEntityChanges();
+```
