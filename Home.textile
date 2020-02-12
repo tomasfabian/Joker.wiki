@@ -1,5 +1,5 @@
 Welcome to the SqlTableDependency.Extensions wiki!
-<pre><code>
+```C#
 using System.Configuration;
 using System.Reactive.Concurrency;
 
@@ -18,4 +18,4 @@ namespace SqlTableDependency.Extensions.Sample
     }
   }
 }
-</code></pre>
+```
