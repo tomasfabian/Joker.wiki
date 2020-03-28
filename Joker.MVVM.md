@@ -1,5 +1,19 @@
+# Joker.MVVM
+Reactive view models for data changes
+
+## Install:
+https://www.nuget.org/packages/Joker.MVVM/
+
+Install-Package Joker.MVVM -Version 1.0.0-alpha
+
+Or
+```Xml
+<PackageReference Include="Joker.MVVM" Version="1.0.0-alpha" />
+```
+
+## Example (C#/Xaml):
 ```C#
-var reactiveProductsViewModel = 
+using var reactiveProductsViewModel = 
    new ReactiveProductsViewModel(new SampleDbContext(connectionString), new ReactiveData<Product>(), new WpfSchedulersFactory());
 
 reactiveProductsViewModel.SubscribeToDataChanges();
