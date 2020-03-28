@@ -1,4 +1,3 @@
-# Joker.MVVM
 Reactive view models for data changes
 
 ## Install:
