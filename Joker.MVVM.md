@@ -1,4 +1,4 @@
-Reactive view models for data changes
+Reactive view models for data changes 
 
 ## Install:
 https://www.nuget.org/packages/Joker.MVVM/
@@ -9,6 +9,8 @@ Or
 ```Xml
 <PackageReference Include="Joker.MVVM" Version="1.0.0-alpha" />
 ```
+
+ReactiveListViewModel subscribes to data change notifications and pre-fetches data from Query. Notifications are buffered until the query finishes. In order to prevent data races, POCOs are marked with Timestamp version.
 
 ## Example (C#/Xaml):
 ```C#
@@ -37,7 +39,7 @@ reactiveProductsViewModel.SubscribeToDataChanges();
 
     public ReactiveProductsViewModel(
       ISampleDbContext sampleDbContext,
-      IReactive<Product> reactive,
+      IReactiveData<Product> reactive,
       IWpfSchedulersFactory schedulersFactory)
       : base(reactive, schedulersFactory)
     {
@@ -59,4 +61,110 @@ reactiveProductsViewModel.SubscribeToDataChanges();
     }
   }
 
+```
+
+# Cloning of models
+Mark your POCO as Serializable, use AutoMapper or add a clone method:
+```C#
+  [Serializable]
+  public class TestModel : IVersion
+  {
+    public int Id { get; set; }
+
+    public DateTime Timestamp { get; set; }
+
+    public string Name { get; set; }
+
+    public TestModel Clone()
+    {
+      return MemberwiseClone() as TestModel;
+    }
+  } 
+```
+
+Override ReactiveListViewModel<,>.GetModel:
+
+```C#
+    protected override TestModel GetModel(EntityChange<TestModel> entityChange)
+    {
+      var entity = entityChange.Entity?.Clone();
+
+      return entity;
+    }
+
+```
+Cloning of received models help you to avoid subtle bugs with sharing the same model in multiple viewmodel instances. Example of using the original model:
+
+```C#
+    protected override TestModel GetModel(EntityChange<TestModel> entityChange)
+    {
+      return entityChange.Entity;
+    }
+```  
+
+# Updating
+During updates the old view model is removed and new one is created instead of it. You can override this behavior providing an update method in ReactiveListViewModel<,>.UpdateViewModel:
+```C#
+    protected override Action<TestModel, TestViewModel> UpdateViewModel()
+    {
+      return (model, viewModel) => viewModel.UpdateFrom(model);
+    }  
+```  
+
+# Notifications
+ReactiveListViewModel reacts to Create, update or delete notifications:
+
+```C#
+  public interface IReactiveData<TEntity>
+    where TEntity : IVersion
+  {
+    IObservable<EntityChange<TEntity>> WhenDataChanges { get; }
+  }
+
+  public class EntityChange<TEntity>
+    where TEntity : IVersion
+  {
+    public TEntity Entity { get; set; }
+    public ChangeType ChangeType { get; set; }
+  }
+
+  public enum ChangeType
+  {
+    Create,
+    Update,
+    Delete
+  }
+```  
+
+# Ignoring stale data updates based on IVerson:
+```C#
+    protected virtual bool ShouldIgnoreUpdate(TModel currentModel, TModel receivedModel)
+    {
+      return currentModel.Timestamp >= receivedModel.Timestamp;
+    }
+``` 
+
+# Selection changed
+Subscribing to selection changed repeats last observed change:
+```C#
+      ClassUnderTest.SelectionChanged.Subscribe(selectionChangedEventArgs =>
+      {
+        var oldValue = selectionChangedEventArgs.OldValue;
+        var newValue = selectionChangedEventArgs.NewValue;
+      });
+```  
+
+# How to disable adding of not found entities for ChangeType.Update notifications:
+```C#
+    protected override bool CanAddMissingEntityOnUpdate(TModel model)
+    {
+      return false;
+    }
+```
+
+# UI bulk refresh settings:
+```C#
+    protected virtual TimeSpan DataChangesBufferTimeSpan => TimeSpan.FromMilliseconds(250);
+
+    protected virtual int DataChangesBufferCount => 100;
 ```
