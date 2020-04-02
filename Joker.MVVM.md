@@ -43,21 +43,44 @@ reactiveProductsViewModel.SubscribeToDataChanges();
       IWpfSchedulersFactory schedulersFactory)
       : base(reactive, schedulersFactory)
     {
-      this.sampleDbContext = sampleDbContext ?? throw new ArgumentNullException(nameof(sampleDbContext));
+      this.sampleDbContext = sampleDbContext;
       this.schedulersFactory = schedulersFactory ?? throw new ArgumentNullException(nameof(schedulersFactory));
 
-      Comparer = new GenericEqualityComparer<DomainEntity>((x, y) => x.Id == y.Id);
+      Comparer = new DomainEntityComparer();
     }
 
     protected override IScheduler DispatcherScheduler => schedulersFactory.Dispatcher;
 
-    protected override IEnumerable<Product> Query => sampleDbContext.Products.ToList();
+    protected override IObservable<IEnumerable<Product>> Query
+    {
+      get
+      {
+        return Observable.Start(() => sampleDbContext.Products.ToList(), schedulersFactory.ThreadPool);
+      }
+    }
 
     protected override IEqualityComparer<Product> Comparer { get; }
+
+    protected override IComparable GetId(Product model)
+    {
+      return model.Id;
+    }
 
     protected override ProductViewModel CreateViewModel(Product model)
     {
       return new ProductViewModel(model);
+    }
+
+    protected override Product GetModel(EntityChange<Product> entityChange)
+    {
+      return entityChange.Entity.Clone();
+    }
+
+    protected override Sort<ProductViewModel>[] OnCreateSortDescriptions()
+    {
+      var sortByName = new Sort<ProductViewModel>(c => c.Name, ListSortDirection.Descending);
+
+      return new [] {sortByName};
     }
   }
 
@@ -168,3 +191,16 @@ Subscribing to selection changed repeats last observed change:
 
     protected virtual int DataChangesBufferCount => 100;
 ```
+
+# Sorting
+```C#
+    protected override Sort<ProductViewModel>[] OnCreateSortDescriptions()
+    {
+      var sortByName = new Sort<ProductViewModel>(c => c.Name, ListSortDirection.Descending);
+
+      return new [] {sortByName};
+    }
+```
+
+# Filtering
+Work in progress...
