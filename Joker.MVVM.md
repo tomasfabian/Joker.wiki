@@ -192,7 +192,7 @@ Subscribing to selection changed repeats last observed change:
     protected virtual int DataChangesBufferCount => 100;
 ```
 
-# Sorting
+# Sorting (v. 1.1)
 ```C#
     protected override Sort<ProductViewModel>[] OnCreateSortDescriptions()
     {
@@ -202,5 +202,11 @@ Subscribing to selection changed repeats last observed change:
     }
 ```
 
-# Filtering
+# Filtering (v. 1.2)
 Work in progress...
+```C#
+    protected override Func<Product, bool> OnCreateModelsFilter()
+    {
+      return product => product.Id != 3;
+    }
+```
