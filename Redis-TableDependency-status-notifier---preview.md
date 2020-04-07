@@ -36,6 +36,28 @@ Client side:
       EntityChangesViewModel = new EntityChangesViewModel<ProductViewModel>(
         new ReactiveListViewModelFactory(reactiveDataWithStatus), reactiveDataWithStatus, schedulersFactory.Dispatcher);
     }
+
+    public class ReactiveListViewModelFactory : IReactiveListViewModelFactory<ProductViewModel>
+    {
+      public ReactiveListViewModelFactory(ReactiveDataWithStatus<Product> reactiveDataWithStatus)
+      {
+        ReactiveDataWithStatus = reactiveDataWithStatus;
+      }
+
+      private ReactiveDataWithStatus<Product> ReactiveDataWithStatus { get; set; }
+      
+      public IReactiveListViewModel<ProductViewModel> Create()
+      {      
+        string connectionString = ConfigurationManager.ConnectionStrings["FargoEntities"].ConnectionString;
+        var sampleDbContext = new SampleDbContext(connectionString);
+        
+        var schedulersFactory = new WpfSchedulersFactory();
+
+        var reactiveProductsViewModel = new ReactiveProductsViewModel(sampleDbContext, ReactiveDataWithStatus, schedulersFactory);
+
+        return reactiveProductsViewModel;
+      }
+    }
 ```
 
 ```Xaml
