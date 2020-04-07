@@ -3,11 +3,11 @@ Reactive view models for data changes
 ## Install:
 https://www.nuget.org/packages/Joker.MVVM/
 
-Install-Package Joker.MVVM -Version 1.1.0
+Install-Package Joker.MVVM -Version 1.2.0
 
 Or
 ```Xml
-<PackageReference Include="Joker.MVVM" Version="1.1.0" />
+<PackageReference Include="Joker.MVVM" Version="1.2.0" />
 ```
 
 ReactiveListViewModel subscribes to data change notifications and pre-fetches data from Query. Notifications are buffered until the query finishes. In order to prevent data races, POCOs are marked with Timestamp version.
@@ -69,6 +69,11 @@ reactiveProductsViewModel.SubscribeToDataChanges();
     protected override ProductViewModel CreateViewModel(Product model)
     {
       return new ProductViewModel(model);
+    }
+
+    protected override Action<Product, ProductViewModel> UpdateViewModel()
+    {
+      return (model, viewModel) => viewModel.UpdateFrom(model);
     }
 
     protected override Product GetModel(EntityChange<Product> entityChange)
@@ -203,7 +208,6 @@ Subscribing to selection changed repeats last observed change:
 ```
 
 # Filtering (v. 1.2)
-Work in progress...
 ```C#
     protected override Func<Product, bool> OnCreateModelsFilter()
     {
