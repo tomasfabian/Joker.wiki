@@ -1,0 +1,63 @@
+EntityChangesViewModel with DomainEntitiesSubscriber tries to completely reconnect after Redis connection was lost and then reestablished. The above mentioned classes are in preview stage, if you have some spare time please try and test them as a proof of concept. Thank you.
+
+Server side:
+```C#
+    private void SimulateServer(ISqlTableDependencyProvider<Product> productsChangesProvider)
+    {
+      this.productsChangesProvider =
+        productsChangesProvider ?? throw new ArgumentNullException(nameof(productsChangesProvider));
+      productsChangesProvider.SubscribeToEntityChanges();
+
+      var schedulersFactory = new SchedulersFactory();
+      var redisUrl = ConfigurationManager.AppSettings["RedisUrl"];
+
+      var redisPublisher = new ProductSqlTableDependencyRedisProvider(productsChangesProvider,
+        new RedisPublisher(redisUrl), schedulersFactory.TaskPool);
+      redisPublisher.StartPublishing();
+    }
+```
+
+Client side:
+```C#
+    private async Task InitializeClient()
+    {
+      var schedulersFactory = new WpfSchedulersFactory();
+      var redisUrl = ConfigurationManager.AppSettings["RedisUrl"];
+
+      var reactiveDataWithStatus = new ReactiveDataWithStatus<Product>();
+
+      domainEntitiesSubscriber =
+        new DomainEntitiesSubscriber<Product>(new RedisSubscriber(redisUrl), reactiveDataWithStatus, schedulersFactory);
+      await domainEntitiesSubscriber.Subscribe();
+
+      EntityChangesViewModel = new EntityChangesViewModel<ProductViewModel>(
+        new ReactiveListViewModelFactory(reactiveDataWithStatus), reactiveDataWithStatus, schedulersFactory.Dispatcher);
+    }
+```
+
+```Xaml
+  <Grid DataContext="{Binding EntityChangesViewModel}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <StackPanel Margin="13" Orientation="Horizontal">
+      <TextBlock Text="IsLoading: " />
+      <TextBlock Text="{Binding ListViewModel.IsLoading}" />
+      <TextBlock Margin="13,0,0,0" Text="IsOffline: " />
+      <TextBlock Text="{Binding IsOffline}" />
+    </StackPanel>
+
+    <ListBox Grid.Row="1"
+             Margin="13"
+             ItemsSource="{Binding ListViewModel.Items}"
+             SelectedItem="{Binding ListViewModel.SelectedItem}">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <TextBlock Text="{Binding Name}" />
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+  </Grid>
+```
