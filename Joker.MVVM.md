@@ -3,11 +3,11 @@ Reactive view models for data changes
 ## Install:
 https://www.nuget.org/packages/Joker.MVVM/
 
-Install-Package Joker.MVVM -Version 1.2.0
+Install-Package Joker.MVVM -Version 1.4.0
 
 Or
 ```Xml
-<PackageReference Include="Joker.MVVM" Version="1.2.0" />
+<PackageReference Include="Joker.MVVM" Version="1.4.0" />
 ```
 
 ReactiveListViewModel subscribes to data change notifications and pre-fetches data from Query. Notifications are buffered until the query finishes. In order to prevent data races, POCOs are marked with Timestamp version.
