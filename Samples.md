@@ -12,6 +12,12 @@ https://www.docker.com/products/docker-desktop
 
 docker run --name sql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1401:1433 -d mcr.microsoft.com/mssql/server:2017-latest
 
+Test SQL Server:
+
+docker exec -it sql /opt/mssql-tools/bin/sqlcmd -S 127.0.0.1,1433-U SA -P "<YourNewStrong@Passw0rd>"
+1> SELECT GETDATE()
+2> GO
+
 ### Run Redis latest:
 
 docker run --name redis-server -p 6379:6379 -d redis
@@ -29,6 +35,7 @@ redis:6379> GET myKey
 "Test"
 
 # Examples Entity Framework migrations:
+The Test database with Products table is created automatically at startup or you can create it manually:
 Package Manager Console (Default project => Examples\Samples.Data):
 
 Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose
