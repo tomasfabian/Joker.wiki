@@ -39,3 +39,21 @@ The Test database with Products table is created automatically at startup or you
 Package Manager Console (Default project => Examples\Samples.Data):
 
 Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose
+
+### OData example with docker:
+docker network create sqlnetwork      
+docker network ls
+
+docker run --name sqln --network sqlnetwork -v sqldata:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1402:1433 -d mcr.microsoft.com/mssql/server:2017-latest
+
+#dev
+
+docker build -f Dockerfile.dev -t tomasfabian/jokerodatadev .
+
+docker run -it --rm --network sqlnetwork -v ${pwd}:/app -p 3000:80 -e DBHOST=sqln --name jokerodatadev tomasfabian/jokerodatadev
+  
+#release
+
+docker build -f Dockerfile -t tomasfabian/jokerodata 
+
+docker run -it --rm --network sqlnetwork -p 3000:80 -e DBHOST=sqln --name jokerodata tomasfabian/jokerodata
