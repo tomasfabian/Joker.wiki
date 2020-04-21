@@ -46,11 +46,13 @@ docker network ls
 
 docker run --name sqln --network sqlnetwork -v sqldata:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1402:1433 -d mcr.microsoft.com/mssql/server:2017-latest
 
+docker run --network sqlnetwork --name redis-server -p 6379:6379 -d redis
+
 #dev
 
 docker build -f Dockerfile.dev -t tomasfabian/jokerodatadev .
 
-docker run -it --rm --network sqlnetwork -v ${pwd}:/app -p 3000:80 -e DBHOST=sqln --name jokerodatadev tomasfabian/jokerodatadev
+docker run -it --rm --network sqlnetwork -v ${pwd}:/app -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodatadev tomasfabian/jokerodatadev
   
 #release
 
