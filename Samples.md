@@ -5,9 +5,9 @@ Set (multiple) startup project(s):
 * Console app with SqlTableDependencyProvider and SqlTableDependencyRedisProvider  (SqlTableDependency.Extensions.Sample.csproj)
 
 ### Git
-git clone https://github.com/tomasfabian/SqlTableDependency.Extensions.git
+`git clone https://github.com/tomasfabian/SqlTableDependency.Extensions.git`
 
-CD SqlTableDependency.Extensions
+`CD SqlTableDependency.Extensions`
 
 # Docker:
 ### Install Docker:
@@ -15,21 +15,21 @@ https://www.docker.com/products/docker-desktop
 
 ### Run MS SQL Server 2017 latest:
 
-docker run --name sql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1401:1433 -d mcr.microsoft.com/mssql/server:2017-latest
+`docker run --name sql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1401:1433 -d mcr.microsoft.com/mssql/server:2017-latest`
 
 Test SQL Server:
 
-docker exec -it sql /opt/mssql-tools/bin/sqlcmd -S 127.0.0.1,1433-U SA -P "<YourNewStrong@Passw0rd>"
+`docker exec -it sql /opt/mssql-tools/bin/sqlcmd -S 127.0.0.1,1433-U SA -P "<YourNewStrong@Passw0rd>"`
 1> SELECT GETDATE()
 2> GO
 
 ### Run Redis latest:
 
-docker run --name redis-server -p 6379:6379 -d redis
+`docker run --name redis-server -p 6379:6379 -d redis`
 
 Test redis:
 
-docker run -it --name my-redis-cli --link redis-server:redis --rm redis redis-cli -h redis -p 6379
+`docker run -it --name my-redis-cli --link redis-server:redis --rm redis redis-cli -h redis -p 6379`
 
 redis:6379> SET myKey Test
 
@@ -44,33 +44,33 @@ The Test database with Products table is created automatically at startup or you
 
 Package Manager Console (Default project => Examples\Samples.Data):
 
-Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose
+`Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose`
 
 ### OData example with Docker:
-docker network create sqlnetwork      
-docker network ls
+`docker network create sqlnetwork      `
+`docker network ls`
 
-docker run --name sqln --network sqlnetwork -v sqldata:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1402:1433 -d mcr.microsoft.com/mssql/server:2017-latest
+`docker run --name sqln --network sqlnetwork -v sqldata:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1402:1433 -d mcr.microsoft.com/mssql/server:2017-latest`
 
-docker run --network sqlnetwork --name redis-server -p 6379:6379 -d redis
+`docker run --network sqlnetwork --name redis-server -p 6379:6379 -d redis`
 
 #dev
 
-docker build -f Dockerfile.dev -t tomasfabian/jokerodatadev .
+`docker build -f Dockerfile.dev -t tomasfabian/jokerodatadev .`
 
-docker run -it --rm --network sqlnetwork -v ${pwd}:/app -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodatadev tomasfabian/jokerodatadev
+`docker run -it --rm --network sqlnetwork -v ${pwd}:/app -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodatadev tomasfabian/jokerodatadev`
   
 #release
 https://hub.docker.com/repository/docker/tomasfabian/jokerodata
 
-#docker build -f Dockerfile -t tomasfabian/jokerodata 
+`#docker build -f Dockerfile -t tomasfabian/jokerodata `
 
-docker run -it --rm --network sqlnetwork -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodata tomasfabian/jokerodata
+`docker run -it --rm --network sqlnetwork -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodata tomasfabian/jokerodata`
 
 Test OData endpoint:
-http://localhost:3000/Products
+`http://localhost:3000/Products`
 
 #logs
 
-docker exec jokerodata cat logs.txt    
-docker exec jokerodata grep -i exception logs.txt
+`docker exec jokerodata cat logs.txt    `
+`docker exec jokerodata grep -i exception logs.txt`
