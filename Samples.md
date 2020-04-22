@@ -58,7 +58,7 @@ docker run -it --rm --network sqlnetwork -v ${pwd}:/app -p 3000:80 -e REDISHOST=
 
 docker build -f Dockerfile -t tomasfabian/jokerodata 
 
-docker run -it --rm --network sqlnetwork -p 3000:80 -e DBHOST=sqln --name jokerodata tomasfabian/jokerodata
+docker run -it --rm --network sqlnetwork -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodata tomasfabian/jokerodata
 
 Test OData endpoint:
 http://localhost:3000/Products
