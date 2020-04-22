@@ -4,6 +4,11 @@ Set (multiple) startup project(s):
 * OData server with SqlTableDependencyRedisProvider (SelfHostedODataService.csproj)
 * Console app with SqlTableDependencyProvider and SqlTableDependencyRedisProvider  (SqlTableDependency.Extensions.Sample.csproj)
 
+### Git
+git clone https://github.com/tomasfabian/SqlTableDependency.Extensions.git
+
+CD SqlTableDependency.Extensions
+
 # Docker:
 ### Install Docker:
 https://www.docker.com/products/docker-desktop
@@ -36,11 +41,12 @@ redis:6379> GET myKey
 
 # Examples Entity Framework migrations:
 The Test database with Products table is created automatically at startup or you can create it manually:
+
 Package Manager Console (Default project => Examples\Samples.Data):
 
 Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose
 
-### OData example with docker:
+### OData example with Docker:
 docker network create sqlnetwork      
 docker network ls
 
@@ -55,8 +61,9 @@ docker build -f Dockerfile.dev -t tomasfabian/jokerodatadev .
 docker run -it --rm --network sqlnetwork -v ${pwd}:/app -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodatadev tomasfabian/jokerodatadev
   
 #release
+https://hub.docker.com/repository/docker/tomasfabian/jokerodata
 
-docker build -f Dockerfile -t tomasfabian/jokerodata 
+#docker build -f Dockerfile -t tomasfabian/jokerodata 
 
 docker run -it --rm --network sqlnetwork -p 3000:80 -e REDISHOST=redis-server -e DBHOST=sqln --name jokerodata tomasfabian/jokerodata
 
