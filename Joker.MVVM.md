@@ -12,6 +12,8 @@ Or
 
 ReactiveListViewModel subscribes to data change notifications and pre-fetches data from Query. Notifications are buffered until the query finishes. In order to prevent data races, POCOs are marked with Timestamp version.
 
+See also [code samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Samples)
+
 ## Example (C#/Xaml):
 ```C#
 using var reactiveProductsViewModel = 
