@@ -69,3 +69,8 @@ docker run -it --rm --network sqlnetwork -p 3000:80 -e REDISHOST=redis-server -e
 
 Test OData endpoint:
 http://localhost:3000/Products
+
+#logs
+
+docker exec jokerodata cat logs.txt    
+docker exec jokerodata grep -i exception logs.txt
