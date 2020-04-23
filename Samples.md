@@ -13,6 +13,17 @@ Set (multiple) startup project(s):
 ### Install Docker:
 https://www.docker.com/products/docker-desktop
 
+Start Joker.OData web service endpoint and its dependencies (SQL Server, Redis):
+
+`docker compose build`
+
+`docker compose up -d`
+
+Stop:
+
+`docker compose down`
+
+Or use the following commands in Powershell or command line:
 ### Run MS SQL Server 2017 latest:
 
 `docker run --name sql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1401:1433 -d mcr.microsoft.com/mssql/server:2017-latest`
