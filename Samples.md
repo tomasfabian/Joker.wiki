@@ -58,8 +58,8 @@ Package Manager Console (Default project => Examples\Samples.Data):
 `Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose`
 
 ### OData example with Docker:
-`docker network create sqlnetwork
-      `
+`docker network create sqlnetwork`
+
 `docker network ls`
 
 `docker run --name sqln --network sqlnetwork -v sqldata:/var/opt/mssql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1402:1433 -d mcr.microsoft.com/mssql/server:2017-latest`
@@ -84,5 +84,6 @@ Test OData endpoint:
 
 #logs
 
-`docker exec jokerodata cat logs.txt    `
+`docker exec jokerodata cat logs.txt  `
+
 `docker exec jokerodata grep -i exception logs.txt`
