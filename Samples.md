@@ -13,7 +13,7 @@ Set (multiple) startup project(s):
 ### Install Docker:
 https://www.docker.com/products/docker-desktop
 
-Start Joker.OData web service endpoint and its dependencies (SQL Server, Redis):
+Set **docker-compose** as startup project in the Joker.sln or start Joker.OData web service endpoint and its dependencies (SQL Server, Redis) manually:
 
 `docker compose build`
 
@@ -31,7 +31,9 @@ Or use the following commands in Powershell or command line:
 Test SQL Server:
 
 `docker exec -it sql /opt/mssql-tools/bin/sqlcmd -S 127.0.0.1,1433-U SA -P "<YourNewStrong@Passw0rd>"`
+
 1> SELECT GETDATE()
+
 2> GO
 
 ### Run Redis latest:
