@@ -1,4 +1,7 @@
 Welcome to the SqlTableDependency.Extensions wiki!
+
+Do you need to propagate data changes from SQL Server to your .NET clients? Welcome.
+
 ```C#
 using System.Configuration;
 using System.Reactive.Concurrency;
