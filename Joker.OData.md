@@ -1,52 +1,56 @@
 Plumbing code for OData web services. Please help out the community by sharing your suggestions and code improvements:
 
 ```C#
-  public class StartupBaseWithOData : ODataStartup
+  public class Program
   {
-    public StartupBaseWithOData(IWebHostEnvironment env) 
-      : base(env)
+    public static async Task Main(string[] args)
     {
+      var startupSettings = new ODataStartupConfig
+      {
+        ConfigureServices = services =>
+        {
+          services.AddHostedService<SqlTableDependencyProviderHostedService>();
+        }
+      };
+
+      await new ODataHost<StartupBaseWithOData>().RunAsync(args, startupSettings);
     }
+```
+Additional OData serve configuration options:
 
-    protected override ODataModelBuilder OnCreateEdmModel(ODataModelBuilder oDataModelBuilder)
+```C#
+    private static ODataStartupConfig ODataStartupConfigExample()
     {
-      oDataModelBuilder.Namespace = "Example";
+      var configuration = new ConfigurationBuilder()
+        .AddEnvironmentVariables()
+        .Build();
 
-      oDataModelBuilder.EntitySet<Product>("Products");
+      //all settings are optional
+      var startupSettings = new ODataStartupConfig
+      {
+        ConfigureServices = services => { services.AddHostedService<SqlTableDependencyProviderHostedService>(); },
+        Urls = new[] { @"https://localhost:32778/" },
+        Configuration = configuration
+      };
 
-      return oDataModelBuilder;
-    }
-
-    private void ConfigureNLog()
-    {
-      var config = new LoggingConfiguration();
-
-      // Targets where to log to: File and Console
-      var logfile = new FileTarget("logfile") { FileName = "logs.txt" };
-      var logconsole = new ConsoleTarget("logconsole");
-
-      // Rules for mapping loggers to targets            
-      config.AddRule(LogLevel.Info, LogLevel.Fatal, logconsole);
-      config.AddRule(LogLevel.Debug, LogLevel.Fatal, logfile);
-
-      LogManager.Configuration = config;
-    }
-
-    protected override void OnConfigureServices(IServiceCollection services)
-    {
-      ConfigureNLog();
-    }
-    
-    protected override void RegisterTypes(ContainerBuilder builder)
-    {
-      ContainerBuilder.RegisterModule(new ProductsAutofacModule());
-
-      ContainerBuilder.RegisterType<ProductsConfigurationProvider>()
-        .As<IProductsConfigurationProvider>()
-        .SingleInstance();
-
-      ContainerBuilder.RegisterType<SchedulersFactory>().As<ISchedulersFactory>()
-        .SingleInstance();
+      return startupSettings;
     }
   }
 ```
+
+How to call not configured webHostBuilder extensions:
+
+```C#
+  public class ODataHostExample : ODataHost<StartupBaseWithOData>
+  {
+    protected override void OnConfigureWebHostBuilder(IWebHostBuilder webHostBuilder)
+    {
+      webHostBuilder.CustomExtension();
+    }
+  }
+```
+
+Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommended. ODataHost.Run will call it as the final step instead of you. 
+
+### Work in progress:
+ODataControllerBase<TEntity> for OData CRUD operations
