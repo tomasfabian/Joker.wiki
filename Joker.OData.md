@@ -124,4 +124,4 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
   }
 ```
 
-[Code Samples] (https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Samples/OData/SelfHostedODataService)
+[Code Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Samples/OData/SelfHostedODataService)
