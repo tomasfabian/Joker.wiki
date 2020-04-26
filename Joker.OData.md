@@ -118,7 +118,7 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
 
     protected override Task<int> OnDelete(int key)
     {
-      //Delete entity example
+      //intercept delete entity example
       return base.OnDelete(key);
     }
   }
