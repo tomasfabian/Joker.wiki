@@ -1,5 +1,7 @@
 Plumbing code for OData web services. Please help out the community by sharing your suggestions and code improvements:
 
+`Install-Package Joker.OData -Version 0.9.0`
+
 ### ODataHost:
 ```C#
   public class Program
