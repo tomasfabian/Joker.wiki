@@ -55,7 +55,7 @@ How to call not configured webHostBuilder extensions:
 
 Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommended. ODataHost.Run will call it as the final step instead of you. 
 
-# ODataStartup:
+### ODataStartup:
 ```C#
   public class StartupBaseWithOData : ODataStartup
   {
@@ -108,8 +108,8 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
   }
 ```
 
-### Work in progress (release 1.0):
-`ODataControllerBase<TEntity>` for OData CRUD operations. You can intercept all CRUD operations see delete entity example below.
+### `ODataControllerBase<TEntity>`:
+Base class for OData CRUD operations. Supported operations are GetAll, FindByKey, Create, Update, Patch, Delete and CreateRef. You can intercept all CRUD operations, see delete entity example below.
 ```C#
   public class ProductsController : ODataControllerBase<Product>
   {
@@ -125,5 +125,32 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
     }
   }
 ```
+
+In order to find the related entity during AddLink or SetLink you have to provide the corresponding DbSet in TryGetDbSet override:
+```C#
+  public class AuthorsController : ODataControllerBase<Author>
+  {
+    private readonly ISampleDbContext dbContext;
+
+    public AuthorsController(IRepository<Author> repository, ISampleDbContext dbContext)
+      : base(repository)
+    {
+      this.dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+    }
+
+    protected override dynamic TryGetDbSet(Type entityType)
+    {
+      if (entityType == typeof(Book))
+        return dbContext.Books;
+
+      return null;
+    }
+  }
+```
+
+`ReadOnlyODataController<TEntity>` does not expose CUD operations.
+
+### Work in progress (release 1.0):
+- DeleteRef
 
 [Code Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Samples/OData/SelfHostedODataService)
