@@ -1,4 +1,10 @@
 # Installation instructions
+### Prerequesities:
+.NET Core 3 or .NET Framework 4.7.2
+https://dotnet.microsoft.com/download
+
+Visual Studio 2019 with ASP.NET and web development
+
 Set (multiple) startup project(s):
 * WPF (NET Core 3.1 and NET Framework 4.72) with EntityChangesViewModel example (Joker.WPF.Sample.csproj). If the OData service is running, you can run multiple WPF instances and all will be refreshed via PubSub after Http POST, PATCH, PUT or DELETE. [WPF repository](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Joker.WPF.Sample).
 * OData server with SqlTableDependencyRedisProvider (SelfHostedODataService.csproj)
