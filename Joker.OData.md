@@ -65,10 +65,7 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
     public StartupBaseWithOData(IWebHostEnvironment env) 
       : base(env)
     {
-      //OData route prefix setup https://localhost:5001/odata/$metadata
-      ODataRoutePrefix = "odata"; 
-      EnableODataBatchHandler = false;
-      WebApiRoutePrefix = "myApi";
+
     }
 
     protected override ODataModelBuilder OnCreateEdmModel(ODataModelBuilder oDataModelBuilder)
