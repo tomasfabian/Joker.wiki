@@ -8,7 +8,7 @@ Plumbing code for OData web services. Please help out the community by sharing y
   {
     public static async Task Main(string[] args)
     {
-      var startupSettings = new ODataStartupConfig
+      var startupSettings = new KestrelODataStartupConfig
       {
         ConfigureServices = services =>
         {
@@ -19,7 +19,10 @@ Plumbing code for OData web services. Please help out the community by sharing y
       await new ODataHost<StartupBaseWithOData>().RunAsync(args, startupSettings);
     }
 ```
-Additional OData server configuration options:
+
+There are two OData server configuration options one for Kestrel and one for IIS integration:
+* KestrelODataStartupConfig
+* IISHostedODataStartupConfig
 
 ```C#
     private static ODataStartupConfig ODataStartupConfigExample()
@@ -29,7 +32,7 @@ Additional OData server configuration options:
         .Build();
 
       //all settings are optional
-      var startupSettings = new ODataStartupConfig
+      var startupSettings = new IISHostedODataStartupConfig
       {
         ConfigureServices = services => { services.AddHostedService<SqlTableDependencyProviderHostedService>(); },
         Urls = new[] { @"https://localhost:32778/" },
@@ -104,6 +107,11 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
 
       ContainerBuilder.RegisterType<SchedulersFactory>().As<ISchedulersFactory>()
         .SingleInstance();
+    }
+
+    protected override void OnConfigureApp(IApplicationBuilder app, IWebHostEnvironment env, IHostApplicationLifetime applicationLifetime)
+    {
+      base.OnConfigureApp(app, env, applicationLifetime); //Registers routeBuilder.MapRoute("WebApiRoute", "api/{controller}/{action}/{id?}");
     }
   }
 ```
