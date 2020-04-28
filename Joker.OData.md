@@ -65,6 +65,10 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
     public StartupBaseWithOData(IWebHostEnvironment env) 
       : base(env)
     {
+      //OData route prefix setup https://localhost:5001/odata/$metadata
+      ODataRoutePrefix = "odata"; 
+      EnableODataBatchHandler = false;
+      WebApiRoutePrefix = "myApi";
     }
 
     protected override ODataModelBuilder OnCreateEdmModel(ODataModelBuilder oDataModelBuilder)
@@ -161,4 +165,25 @@ In order to find the related entity during AddLink or SetLink you have to provid
 ### Work in progress (release 1.0):
 - DeleteRef
 
+### IoC
+Built in Autofac IoC container for dependency injection
+Built in serialization with NewtonsoftJson
+Enabled ODataBatchHandler
+
 [Code Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Samples/OData/SelfHostedODataService)
+
+OData examples:
+```C#
+dataServiceContext.AddObject("Books", book);
+dataServiceContext.UpdateObject(book);
+dataServiceContext.DeleteObject(book);
+dataServiceContext.AttachTo("Books", book);
+dataServiceContext.SetLink(book, "Publisher", publisher);
+dataServiceContext.SetLink(book, "Publisher", null); //Remove navigation property reference
+dataServiceContext.AddLink(author, "Books", book);
+dataServiceContext.DeleteLink(author, "Books", book);
+```
+
+Filter books by id and include all authors:
+
+https://localhost:5001/Books('New%20Id')?$expand=Authors
