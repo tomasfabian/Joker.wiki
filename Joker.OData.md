@@ -51,7 +51,10 @@ There are two OData server configuration options one for Kestrel and one for IIS
       //all settings are optional
       var startupSettings = new IISODataWebHostConfig()
                             {
-                              ConfigureServices = services => { services.AddHostedService<SqlTableDependencyProviderHostedService>(); },
+                              ConfigureServices = services =>
+                                                  {
+                                                    services.AddHostedService<SqlTableDependencyProviderHostedService>();
+                                                  },
                               Urls = new[] { @"https://localhost:32778/" },
                               Configuration = configuration
                             };
