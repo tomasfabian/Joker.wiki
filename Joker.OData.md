@@ -91,7 +91,7 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
       oDataModelBuilder.Namespace = "Example";
 
       oDataModelBuilder.EntitySet<Product>("Products");
-      oDataModelBuilder.AddPluralizedEntitySet<Product>();
+      oDataModelBuilder.AddPluralizedEntitySet<Book>();
 
       return oDataModelBuilder;
     }
