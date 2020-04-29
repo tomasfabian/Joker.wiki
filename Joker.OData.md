@@ -127,7 +127,7 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
 ```
 
 ### `ODataControllerBase<TEntity>`:
-Base class for OData CRUD operations. Supported operations are GetAll, FindByKey, Create, Update, Patch, Delete and CreateRef. You can intercept all CRUD operations, see delete entity example below.
+Base class for OData CRUD operations. [Supported operations](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/ODataControllerBase) are GetAll, FindByKey, Create, Update, Patch, Delete and CreateRef. You can intercept all CRUD operations, see delete entity example below.
 ```C#
   public class ProductsController : ODataControllerBase<Product>
   {
