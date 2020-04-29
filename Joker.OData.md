@@ -2,6 +2,11 @@ Plumbing code for OData web services. Please help out the community by sharing y
 
 `Install-Package Joker.OData -Version 1.0.0`
 
+### Features
+* Built in Autofac IoC container for dependency injection
+* Built in serialization with NewtonsoftJson
+* Enabled ODataBatchHandler. Support for SaveChangesOptions.BatchWithSingleChangeset with SQL Server database transaction. This means end to end transaction scope from your .NET clients.
+
 ### ODataHost:
 ```C#
   using Joker.OData.Hosting;
@@ -173,12 +178,27 @@ In order to find the related entity during AddLink or SetLink you have to provid
 - DeleteRef
 - TransactionScopeODataBatchHandler
 
-### Features
-Built in Autofac IoC container for dependency injection
+### End point routing
+MicrosoftAspNetCore.OData 7.4.0 supports end point routing, but only for netcoreapp3.1. If you need end point routing please use ODataStartup, otherwise you have to switch to ODataStartupLegacy
 
-Built in serialization with NewtonsoftJson
 
-Enabled ODataBatchHandler
+```C#
+#if NETCOREAPP3_0
+  public class StartupBaseWithOData : ODataStartupLegacy
+#endif
+#if NETCOREAPP3_1
+  public class StartupBaseWithOData : ODataStartup
+#endif
+```
+
+```C#
+ODataStartupLegacy disables not supported end point routing:
+
+      services.AddMvc(options =>
+        {
+          options.EnableEndpointRouting = false;
+        })
+```
 
 [Code Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Samples/OData/SelfHostedODataService)
 
