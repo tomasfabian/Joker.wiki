@@ -1,6 +1,6 @@
 Plumbing code for OData web services. Please help out the community by sharing your suggestions and code improvements:
 
-`Install-Package Joker.OData -Version 1.0.0`
+`Install-Package Joker.OData -Version 1.1.0`
 
 ### Features
 * Built in Autofac IoC container for dependency injection
@@ -182,25 +182,23 @@ In order to find the related entity during AddLink or SetLink you have to provid
 - TransactionScopeODataBatchHandler
 
 ### End point routing
-MicrosoftAspNetCore.OData 7.4.0 supports end point routing, but only for netcoreapp3.1. If you need end point routing please use ODataStartup, otherwise you have to switch to ODataStartupLegacy
-
+If you need end point routing please use ODataStartup, otherwise you have to switch to ODataStartupLegacy
 
 ```C#
-#if NETCOREAPP3_0
   public class StartupBaseWithOData : ODataStartupLegacy
-#endif
-#if NETCOREAPP3_1
-  public class StartupBaseWithOData : ODataStartup
-#endif
 ```
 
-ODataStartupLegacy disables not supported end point routing:
+ODataStartupLegacy disables end point routing:
 
 ```C#
       services.AddMvc(options =>
         {
           options.EnableEndpointRouting = false;
         })
+```
+and maps OData route with:
+```C#
+app.UseMvc(routeBuilder =>
 ```
 
 ### Batch operations
