@@ -1,3 +1,24 @@
+### Full OData operations regardless of the key type
+```C#
+  public class ProductsController : ODataControllerBase<Product>
+  {
+    public ProductsController(IRepository<Product> repository) 
+      : base(repository)
+    {
+    }
+  }
+```
+
+Key is extracted from KeyAttribute
+```C#
+  [Key(nameof(Product.Id))]
+  public class Product : Joker.Domain.DomainEntity<string>
+  {
+  }
+``` 
+
+### Intercepting or overriding of base functionalities
+
 ```C#
   public class ProductsController : ODataControllerBase<Product>
   {
