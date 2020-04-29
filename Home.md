@@ -1,4 +1,4 @@
-Welcome to the SqlTableDependency.Extensions wiki!
+Welcome to the Joker extensions for OData, MVVM, SqlTableDependency and MS SQL Server to client Redis pubsub wiki!
 
 Do you need to propagate data changes from SQL Server to your .NET clients? Welcome.
 
@@ -23,13 +23,16 @@ namespace SqlTableDependency.Extensions.Sample
 }
 ```
 
-
 # Joker Model-View-ViewModel:
 Reactive view models for data changes
 
 * [Joker.MVVM wiki](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Joker.MVVM)
 
 Install-Package Joker.MVVM -Version 1.4.0
+
+# Joker OData:
+Plumbing code for OData web services. Support for batching and end points. Please help out the community by sharing your suggestions and code improvements:
+* [Joker.OData wiki](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Joker.OData)
 
 # Preview:
 [Redis TableDependency status notifier](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Redis-TableDependency-status-notifier---preview)
