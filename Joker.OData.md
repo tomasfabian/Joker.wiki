@@ -76,7 +76,6 @@ Calling of webHostBuilder.Build inside OnConfigureWebHostBuilder is not recommen
     public StartupBaseWithOData(IWebHostEnvironment env) 
       : base(env)
     {
-
     }
 
     protected override ODataModelBuilder OnCreateEdmModel(ODataModelBuilder oDataModelBuilder)
@@ -170,17 +169,20 @@ In order to find the related entity during AddLink or SetLink you have to provid
 
 `ReadOnlyODataController<TEntity>` does not expose CUD operations.
 
-### Work in progress (release 1.0):
+### (release 1.0):
 - DeleteRef
+- TransactionScopeODataBatchHandler
 
-### IoC
+### Features
 Built in Autofac IoC container for dependency injection
+
 Built in serialization with NewtonsoftJson
+
 Enabled ODataBatchHandler
 
 [Code Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Samples/OData/SelfHostedODataService)
 
-OData examples:
+OData client examples:
 ```C#
 dataServiceContext.AddObject("Books", book);
 dataServiceContext.UpdateObject(book);
