@@ -1,47 +1,58 @@
 Plumbing code for OData web services. Please help out the community by sharing your suggestions and code improvements:
 
-`Install-Package Joker.OData -Version 0.9.0`
+`Install-Package Joker.OData -Version 1.0.0`
 
 ### ODataHost:
 ```C#
+  using Joker.OData.Hosting;
+
+  public class StartupBaseWithOData : Joker.OData.Startup.ODataStartup
+  {
+    public StartupBaseWithOData(IWebHostEnvironment env)
+      : base(env)
+    {
+    }
+  }
+
   public class Program
   {
     public static async Task Main(string[] args)
     {
-      var startupSettings = new KestrelODataStartupConfig
-      {
-        ConfigureServices = services =>
+      //var startupSettings = new KestrelODataWebHostConfig()
+      var startupSettings = new IISODataWebHostConfig()
         {
-          services.AddHostedService<SqlTableDependencyProviderHostedService>();
-        }
-      };
+          ConfigureServices = services =>
+          {
+            services.AddHostedService<SqlTableDependencyProviderHostedService>();
+          }
+        };
 
-      await new ODataHost<StartupBaseWithOData>().RunAsync(args, startupSettings);
+        await new ODataHost<StartupBaseWithOData>().RunAsync(args, startupSettings);
     }
+  }
 ```
 
 There are two OData server configuration options one for Kestrel and one for IIS integration:
-* KestrelODataStartupConfig
-* IISHostedODataStartupConfig
+* KestrelODataWebHostConfig
+* IISODataWebHostConfig
 
 ```C#
-    private static ODataStartupConfig ODataStartupConfigExample()
+    private static IISODataWebHostConfig ODataStartupConfigExample()
     {
       var configuration = new ConfigurationBuilder()
         .AddEnvironmentVariables()
         .Build();
 
       //all settings are optional
-      var startupSettings = new IISHostedODataStartupConfig
-      {
-        ConfigureServices = services => { services.AddHostedService<SqlTableDependencyProviderHostedService>(); },
-        Urls = new[] { @"https://localhost:32778/" },
-        Configuration = configuration
-      };
+      var startupSettings = new IISODataWebHostConfig()
+                            {
+                              ConfigureServices = services => { services.AddHostedService<SqlTableDependencyProviderHostedService>(); },
+                              Urls = new[] { @"https://localhost:32778/" },
+                              Configuration = configuration
+                            };
 
       return startupSettings;
     }
-  }
 ```
 
 How to call not configured webHostBuilder extensions:
