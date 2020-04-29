@@ -191,13 +191,48 @@ MicrosoftAspNetCore.OData 7.4.0 supports end point routing, but only for netcore
 #endif
 ```
 
-```C#
 ODataStartupLegacy disables not supported end point routing:
 
+```C#
       services.AddMvc(options =>
         {
           options.EnableEndpointRouting = false;
         })
+```
+
+### Batch
+```C#
+
+```
+
+### How to override default settings
+```C#
+    public StartupBaseWithOData(IWebHostEnvironment env)
+      : base(env)
+    {
+      SetSettings(startupSettings =>
+                  {
+                    startupSettings
+                      .DisableHttpsRedirection(); //by default it is enabled
+
+                    startupSettings.UseDeveloperExceptionPage = false; //by default it is enabled
+                  });
+
+      SetODataSettings(odataStartupSettings =>
+                       {
+                         odataStartupSettings
+                           //OData route prefix setup https://localhost:5001/odata/$metadata
+                           .SetODataRouteName("odata") //default is empty https://localhost:5001/$metadata
+                           .DisableODataBatchHandler(); //by default it is enabled
+                       });
+
+      SetWebApiSettings(webApiStartupSettings =>
+                        {
+                          webApiStartupSettings
+                            .SetWebApiRoutePrefix("myApi") //default is "api"
+                            .SetWebApiTemplate("api/{controller}/{id}"); //default is "{controller}/{action}/{id?}"
+                        });
+    }
 ```
 
 [Code Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Samples/OData/SelfHostedODataService)
