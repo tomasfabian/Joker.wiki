@@ -232,6 +232,27 @@ You can change the default SQL Server IsolationLevel.RepeatableRead in the follo
     }
 ```
 
+### OData client side batch operations example
+In this example all inserts are commited to the database together or rollback-ed in case of any error.
+
+```C#
+      try
+      {
+        var dataServiceContext = new ODataServiceContextFactory().Create(url);
+
+        dataServiceContext.AddObject("Authors", new Author() { LastName = new Random().Next(1, 100000).ToString()});
+        dataServiceContext.AddObject("Authors", new Author() { LastName = "Asimov"});
+        dataServiceContext.AddObject("Authors", new Author() { LastName = new Random().Next(1, 100000).ToString()});
+
+        var dataServiceResponse = await dataServiceContext.SaveChangesAsync(SaveChangesOptions.BatchWithSingleChangeset);
+      }
+      catch (Exception e)
+      {
+        Console.WriteLine(e);
+        throw;
+      }
+```
+
 ### How to override default settings
 ```C#
     public StartupBaseWithOData(IWebHostEnvironment env)
