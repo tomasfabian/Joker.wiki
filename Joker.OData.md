@@ -144,7 +144,7 @@ Base class for OData CRUD operations. Supported operations are GetAll, FindByKey
   }
 ```
 
-In order to find the related entity during AddLink or SetLink you have to provide the corresponding DbSet in TryGetDbSet override:
+In order to find the related entity during AddLink or SetLink you have to provide the corresponding DbSet from the DbContext for the current http request (scope) in TryGetDbSet override:
 ```C#
   public class AuthorsController : ODataControllerBase<Author>
   {
