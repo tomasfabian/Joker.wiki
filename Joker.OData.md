@@ -200,9 +200,36 @@ ODataStartupLegacy disables not supported end point routing:
         })
 ```
 
-### Batch
+### Batch operations
+In order the get database transactions you have to register IDbTransactionFactory
 ```C#
+    protected override void RegisterTypes(ContainerBuilder builder)
+    {
+      base.RegisterTypes(builder);
 
+      builder.RegisterType<SampleDbContext>()
+        .As<ISampleDbContext, IDbTransactionFactory, IContext>()
+        .WithParameter(connectionStringParameter)
+        .InstancePerLifetimeScope();
+    }
+```
+
+DbContextBase implements IDbTransactionFactory and is inherited from System.Data.Entity.DbContext so you could change your code like this
+
+```C#
+    public partial class SampleDbContext : DbContextBase //:DbContext
+```
+
+You can change the default SQL Server IsolationLevel.RepeatableRead in the following way
+```C#
+    protected override ODataBatchHandler OnCreateODataBatchHandler()
+    {
+      var batchHandler = (TransactionScopeODataBatchHandler)base.OnCreateODataBatchHandler();
+
+      batchHandler.BatchDbIsolationLevel = IsolationLevel.ReadCommitted;
+
+      return batchHandler;
+    }
 ```
 
 ### How to override default settings
