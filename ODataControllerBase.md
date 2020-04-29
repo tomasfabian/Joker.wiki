@@ -11,7 +11,7 @@
 
 Key is extracted from KeyAttribute
 ```C#
-  [Key(nameof(Product.Id))]
+  [Microsoft.OData.Client.Key(nameof(Id))]
   public class Product : Joker.Domain.DomainEntity<string>
   {
   }
