@@ -197,3 +197,12 @@ dataServiceContext.DeleteLink(author, "Books", book);
 Filter books by id and include all authors:
 
 https://localhost:5001/Books('New%20Id')?$expand=Authors
+
+### List of breaking changes from version 0.9 to 1.0
+
+- ODataStartupConfig was renamed to ODataWebHostConfig
+- KestrelODataStartupConfig was renamed to KestrelODataWebHostConfig
+- IISHostedODataStartupConfig was renamed to IISODataWebHostConfig
+
+- ODataStartup namespace Joker.OData changed to Joker.OData.Startup
+- Repository and ReadOnlyRepository were moved to Joker.EntityFramework.Repositories
