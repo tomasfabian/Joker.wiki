@@ -42,9 +42,9 @@ Key is extracted from KeyAttribute
       return base.OnPut(entity);
     }
 
-    protected override Task<int> OnDelete(int key)
+    protected override Task<int> OnDelete(params object[] keys)
     {
-      return base.OnDelete(key);
+      return base.OnDelete(keys);
     }
 
     protected override dynamic TryGetDbSet(Type entityType)
