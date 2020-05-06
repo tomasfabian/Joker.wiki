@@ -293,6 +293,28 @@ Filter books by id and include all authors:
 
 https://localhost:5001/Books('New%20Id')?$expand=Authors
 
+### Logging of exceptions
+ErrorLoggerMiddleware intercepts all exceptions and log them with ILogger provided by ILoggerFactory. Default logger for OData hosts is ConsoleLogger. 
+
+### OData query validation (v 1.3)
+You can override the default query validation settings:
+```C#
+    protected override ODataValidationSettings OnCreateODataValidationSettings()
+    {
+      var oDataValidationSettings = base.OnCreateODataValidationSettings();
+
+      oDataValidationSettings.MaxExpansionDepth = 3; //default is 2
+
+      oDataValidationSettings.AllowedQueryOptions = //disabled AllowedQueryOptions.Format
+        AllowedQueryOptions.Apply | AllowedQueryOptions.SkipToken | AllowedQueryOptions.Count
+        | AllowedQueryOptions.Skip | AllowedQueryOptions.Top | AllowedQueryOptions.OrderBy
+        | AllowedQueryOptions.Select | AllowedQueryOptions.Expand | AllowedQueryOptions.Filter;
+
+
+      return oDataValidationSettings;
+    } 
+```
+
 ### List of breaking changes from version 0.9 to 1.0
 
 - ODataStartupConfig was renamed to ODataWebHostConfig
