@@ -11,7 +11,7 @@ Set (multiple) startup project(s):
 * Console app with SqlTableDependencyProvider and SqlTableDependencyRedisProvider  (SqlTableDependency.Extensions.Sample.csproj)
 
 ### Git
-`git clone https://github.com/tomasfabian/SqlTableDependency.Extensions.git`
+`git clone https://github.com/tomasfabian/Joker.git`
 
 `CD SqlTableDependency.Extensions`
 
