@@ -13,7 +13,7 @@ Set (multiple) startup project(s):
 ### Git
 `git clone https://github.com/tomasfabian/Joker.git`
 
-`CD SqlTableDependency.Extensions`
+`CD Joker`
 
 # Docker:
 ### Install Docker:
