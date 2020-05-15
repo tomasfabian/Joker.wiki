@@ -1,6 +1,6 @@
 Plumbing code for OData web services. Please help out the community by sharing your suggestions and code improvements:
 
-`Install-Package Joker.OData -Version 1.1.0`
+`Install-Package Joker.OData
 
 ### Features
 * Built in Autofac IoC container for dependency injection
