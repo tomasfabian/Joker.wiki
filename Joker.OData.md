@@ -283,6 +283,30 @@ or `Install-Package Joker.EntityFramework`
 ```C#
 protected override IDbSet<Product> DbSet => context.Products;
 ```
+### EF Core migrations (v 1.1)
+DesignTimeDbContextFactory reads the connection string from your appsettings.json during Add-Migration and Update-Database commands
+```Json
+  "ConnectionStrings": {
+    "FargoEntities": "Server=127.0.0.1,1402;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;MultipleActiveResultSets=true"
+  }
+```
+```C#
+using Sample.DataCore.EFCore;
+using Joker.EntityFrameworkCore.DesignTime;
+
+  public class DesignTimeDbContextFactory : DesignTimeDbContextFactory<SampleDbContextCore>
+  {
+    public DesignTimeDbContextFactory()
+    {
+      ConnectionStringName = "FargoEntities"; // default ConnectionStringName is set to DefaultConnection
+    }
+
+    protected override SampleDbContextCore Create(DbContextOptions<SampleDbContextCore> options)
+    {
+      return new SampleDbContextCore(options);
+    }
+  }
+```
 
 ### How to override default settings
 ```C#
