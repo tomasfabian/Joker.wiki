@@ -278,6 +278,7 @@ using Joker.EntityFrameworkCore.Repositories;
 ```
 
 or `Install-Package Joker.EntityFramework`
+
 **Note:** EntityFramework uses `IDbSet<TEntity>` interface instead of `DbSet<TEntity>` abstract class as in EF Core
 
 ```C#
