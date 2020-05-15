@@ -6,6 +6,7 @@ Plumbing code for OData web services. Please help out the community by sharing y
 * Built in Autofac IoC container for dependency injection
 * Built in serialization with NewtonsoftJson
 * Enabled ODataBatchHandler. Support for SaveChangesOptions.BatchWithSingleChangeset with SQL Server database transaction. This means end to end transaction scope from your .NET clients.
+* Both EntityFrameworkCore and EntityFramework are supported
 
 ### ODataHost:
 ```C#
@@ -243,6 +244,44 @@ In this example all inserts are commited to the database together or rollback-ed
         Console.WriteLine(e);
         throw;
       }
+```
+
+### Data access layer
+`Install-Package Joker.EntityFrameworkCore`
+```C#
+using Joker.Contracts.Data;
+using Joker.EntityFrameworkCore.Database;
+using Joker.EntityFrameworkCore.Repositories;
+
+  public interface ITestDbContext : IContext, IDbTransactionFactory
+  {
+    DbSet<Product> Products { get; set; }
+  }
+
+  public class TestDbContext : DbContextBase, ITestDbContext
+  {
+    public DbSet<Product> Products { get; set; }
+  }
+
+  public class ProductsRepository : Repository<Product>
+  {
+    private readonly ITestDbContext context;
+
+    public ProductsRepository(ITestDbContext context) 
+      : base(context)
+    {
+      this.context = context ?? throw new ArgumentNullException(nameof(context));
+    }
+
+    protected override DbSet<Product> DbSet => context.Products;
+  }
+```
+
+or `Install-Package Joker.EntityFramework`
+**Note:** EntityFramework uses `IDbSet<TEntity>` interface instead of `DbSet<TEntity>` abstract class as in EF Core
+
+```C#
+protected override IDbSet<Product> DbSet => context.Products;
 ```
 
 ### How to override default settings
