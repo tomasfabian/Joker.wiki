@@ -1,4 +1,4 @@
-Plumbing code for OData web services. Please help out the community by sharing your suggestions and code improvements:
+Boilerplate code for OData web services. Please help out the community by sharing your suggestions and code improvements:
 
 `Install-Package Joker.OData
 
