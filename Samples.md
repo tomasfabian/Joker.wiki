@@ -5,9 +5,10 @@ https://dotnet.microsoft.com/download
 
 Visual Studio 2019 with ASP.NET and web development
 
-Set (multiple) startup project(s):
+Set (multiple) startup project(s) in Joker.sln/Examples:
 * WPF (NET Core 3.1 and NET Framework 4.72) with EntityChangesViewModel example (Joker.WPF.Sample.csproj). If the OData service is running, you can run multiple WPF instances and all will be refreshed via PubSub after Http POST, PATCH, PUT or DELETE. [WPF repository](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Joker.WPF.Sample).
-* OData server with SqlTableDependencyRedisProvider (SelfHostedODataService.csproj)
+* OData server with SqlTableDependencyRedisProvider and EntityFramework (SelfHostedODataService.csproj)
+* OData server with SqlTableDependencyRedisProvider and EntityFrameworkCore (SelfHostedODataService.EFCore.csproj)
 * Console app with SqlTableDependencyProvider and SqlTableDependencyRedisProvider  (SqlTableDependency.Extensions.Sample.csproj)
 
 ### Git
@@ -58,12 +59,17 @@ redis:6379> GET myKey
 
 "Test"
 
-# Examples Entity Framework migrations:
+### Examples Entity Framework migrations:
 The Test database with Products table is created automatically at startup or you can create it manually:
 
 Package Manager Console (Default project => Examples\Samples.Data):
 
 `Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose`
+
+### Examples Entity Framework Core migrations:
+* set SelfHostedODataService.EFCore.csproj as startup project
+* set package manager console default project to Sample.DataCore
+* PM> Update-Database
 
 ### OData example with Docker:
 `docker network create sqlnetwork`
