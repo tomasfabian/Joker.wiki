@@ -1,8 +1,8 @@
 EntityChangesViewModel with DomainEntitiesSubscriber tries to completely reconnect after Redis connection was lost and then reestablishes. The above mentioned classes are in preview stage, if you have some spare time please try and test them as a proof of concept. Thank you.
 
-Install-Package Joker.MVVM -Version 1.4.1
+Install-Package Joker.MVVM
 
-Install-Package Joker.Redis -Version 1.3.0
+Install-Package Joker.Redis
 
 Server side:
 ```C#
