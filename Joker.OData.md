@@ -1,6 +1,6 @@
 Boilerplate code for OData web services. Please help out the community by sharing your suggestions and code improvements:
 
-`Install-Package Joker.OData
+`Install-Package Joker.OData`
 
 ### Features
 * Built in Autofac IoC container for dependency injection
