@@ -2,11 +2,14 @@ Boilerplate code for OData web services. Please help out the community by sharin
 
 `Install-Package Joker.OData`
 
-### Features
+### Features:
 * Built in Autofac IoC container for dependency injection
 * Built in serialization with NewtonsoftJson
 * Enabled ODataBatchHandler. Support for SaveChangesOptions.BatchWithSingleChangeset with SQL Server database transaction. This means end to end transaction scope from your .NET clients.
 * Both EntityFrameworkCore and EntityFramework are supported
+
+### Install project template:
+https://marketplace.visualstudio.com/items?itemName=tomasfabian.SelfHostedODataService-Joker-EF
 
 ### ODataHost:
 ```C#
