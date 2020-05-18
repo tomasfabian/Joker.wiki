@@ -9,7 +9,13 @@ Boilerplate code for OData web services. Please help out the community by sharin
 * Both EntityFrameworkCore and EntityFramework are supported
 
 ### Install project template:
-https://marketplace.visualstudio.com/items?itemName=tomasfabian.SelfHostedODataService-Joker-EF
+Manage extensions: download "AspNetCore OData EF Joker template"
+or download free vsix installer from marketplace https://marketplace.visualstudio.com/items?itemName=tomasfabian.SelfHostedODataService-Joker-EF
+
+Menu: File->New->Project...
+
+Add new project from template named SelfHostedODataService.Joker.EF (.Net Core)
+
 
 ### ODataHost:
 ```C#
