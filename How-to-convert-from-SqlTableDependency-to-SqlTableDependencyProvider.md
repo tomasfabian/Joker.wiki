@@ -4,9 +4,14 @@
 - hopefully external dependency bug fix:
 https://github.com/christiandelbianco/monitor-table-change-with-sqltabledependency/issues/188
 
+### Add nuget package reference
+`Install-Package SqlTableDependency.Extensions`
+
 ### How to convert from SqlTableDependency to SqlTableDependencyProvider:
 
 ```C#
+using SqlTableDependency.Extensions;
+
   public class ConversionFromSqlTableDependency
   {
     public void SqlTableDependencyExample(string connectionString)
