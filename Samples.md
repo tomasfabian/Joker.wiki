@@ -10,7 +10,7 @@ Set (multiple) startup project(s) in Joker.sln/Examples:
 * OData server with SqlTableDependencyRedisProvider and EntityFramework (SelfHostedODataService.csproj) or use **docker-compose** as the OData startup project (it runs also Sql server and Redis containers). 
 * OData server with SqlTableDependencyRedisProvider and EntityFrameworkCore (SelfHostedODataService.EFCore.csproj)
 * Console app with SqlTableDependencyProvider and SqlTableDependencyRedisProvider  (SqlTableDependency.Extensions.Sample.csproj)
-* WinUI 3 in desktop preview 1 can be found in Joker\Samples\WinUI3\Joker.WinUI3.Sample.sln. This solution requires at least .NET 5 preview 4 and Visual Studio 2019, version 16.7 Preview 1.
+* WinUI 3 in desktop preview 1 can be found in Joker\Samples\WinUI3\Joker.WinUI3.Sample.sln. This solution requires at least .NET 5 preview 4 and Visual Studio 2019, version 16.7 Preview 1. (project "Joker.WinUI3.Sample (Package)")
  
 ### Git
 `git clone https://github.com/tomasfabian/Joker.git`
