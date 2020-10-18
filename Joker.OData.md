@@ -423,14 +423,14 @@ Added support for web apis without OData configuration:
   {
     public static async Task Main(string[] args)
     {
-      var startupSettings = new IISODataWebHostConfig();
+      var webHostConfig = new IISWebHostConfig();
       
-      await new ApiHost<ApiStartup>().RunAsync(args, startupSettings);
+      await new ApiHost<ApiStartup>().RunAsync(args, webHostConfig);
     }
   }
 ```
 
-### Health checks (v2.0.0)
+### Health checks (v1.6.0)
 https://docs.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-3.1
 
 Basic health check https://localhost:5001/healthCheck can be overriden:
