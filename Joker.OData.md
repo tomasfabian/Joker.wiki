@@ -395,6 +395,35 @@ You can override the default query validation settings:
     } 
 ```
 
+### Api StartUp (v1.5.0)
+Added support for web apis without OData configuration:
+```C#
+  public class ApiStartup : Joker.OData.Startup.ApiStartup
+  {
+    public ApiStartup(IWebHostEnvironment env)
+      : base(env)
+    {
+    }
+
+    protected override void OnConfigureServices(IServiceCollection services)
+    {
+      base.OnConfigureServices(services);
+
+      services.AddSingleton<ICarService, CarService>();
+    }
+  }
+
+  public class Program
+  {
+    public static async Task Main(string[] args)
+    {
+      var startupSettings = new IISODataWebHostConfig();
+      
+      await new ApiHost<ApiStartup>().RunAsync(args, startupSettings);
+    }
+  }
+```
+
 ### List of breaking changes from version 0.9 to 1.0
 
 - ODataStartupConfig was renamed to ODataWebHostConfig
