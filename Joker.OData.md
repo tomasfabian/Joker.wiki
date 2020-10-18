@@ -424,6 +424,21 @@ Added support for web apis without OData configuration:
   }
 ```
 
+```C#
+  public class ApiStartup : Joker.OData.Startup.ApiStartup
+  {
+    public ApiStartup(IWebHostEnvironment env)
+      : base(env, enableEndpointRouting : true)
+    {
+      SetSettings(s =>
+      {
+        s.UseAuthentication = false;
+        s.UseAuthorization = false;
+      });
+    }
+  }
+```
+
 ### List of breaking changes from version 0.9 to 1.0
 
 - ODataStartupConfig was renamed to ODataWebHostConfig
