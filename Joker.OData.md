@@ -429,6 +429,33 @@ Added support for web apis without OData configuration:
   }
 ```
 
+### Health checks (v.2.0.0)
+```C#
+    //https://localhost:5001/healthCheck
+    protected override string HealthCheckPath { get; } = "/healthCheck"; // override default /health
+
+    protected override IEndpointConventionBuilder OnMapHealthChecks(IEndpointRouteBuilder endpoints)
+    {
+      // return base.OnMapHealthChecks(endpoints).RequireAuthorization(); // extend default or
+      var healthCheckOptions = new HealthCheckOptions
+      {
+        AllowCachingResponses = false,
+        ResultStatusCodes =
+        {
+          [HealthStatus.Healthy] = StatusCodes.Status200OK,
+          [HealthStatus.Degraded] = StatusCodes.Status200OK,
+          [HealthStatus.Unhealthy] = StatusCodes.Status503ServiceUnavailable
+        }
+      };
+
+      return endpoints.MapHealthChecks(HealthCheckPath, healthCheckOptions)
+         .RequireAuthorization();
+    }
+```
+
+### Autofac 5-6 breaking changes (v2.0.0)
+- Autofac.Extensions.DependencyInjection 5.0.1 updated to 7.0.2. See https://github.com/autofac/Autofac/releases/tag/v6.0.0 and bellow
+
 ### List of breaking changes from version 0.9 to 1.0
 
 - ODataStartupConfig was renamed to ODataWebHostConfig
