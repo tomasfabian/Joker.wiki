@@ -396,7 +396,7 @@ You can override the default query validation settings:
     } 
 ```
 
-### Api StartUp (v1.5.0)
+### Api StartUp (v1.6.0)
 Added support for web apis without OData configuration:
 ```C#
   public class ApiStartup : Joker.OData.Startup.ApiStartup
