@@ -11,6 +11,7 @@ Boilerplate code for OData web services. Please help out the community by sharin
 - Enabled ODataBatchHandler. Support for SaveChangesOptions.BatchWithSingleChangeset with SQL Server database transaction. This means end to end transaction scope from your .NET clients.
 - Serilog
 - Both EntityFrameworkCore and EntityFramework are supported
+- Health check support
 
 ### Install project template:
 Manage extensions: download "AspNetCore OData EF Joker template"
@@ -429,9 +430,11 @@ Added support for web apis without OData configuration:
   }
 ```
 
-### Health checks (v.2.0.0)
+### Health checks (v2.0.0)
+https://docs.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-3.1
+Basic health check //https://localhost:5001/healthCheck can be overriden/extended:
 ```C#
-    //https://localhost:5001/healthCheck
+    
     protected override string HealthCheckPath { get; } = "/healthCheck"; // override default /health
 
     protected override IEndpointConventionBuilder OnMapHealthChecks(IEndpointRouteBuilder endpoints)
