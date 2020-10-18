@@ -432,14 +432,13 @@ Added support for web apis without OData configuration:
 
 ### Health checks (v2.0.0)
 https://docs.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-3.1
-Basic health check //https://localhost:5001/healthCheck can be overriden/extended:
-```C#
-    
+
+Basic health check https://localhost:5001/healthCheck can be overriden:
+```C#    
     protected override string HealthCheckPath { get; } = "/healthCheck"; // override default /health
 
     protected override IEndpointConventionBuilder OnMapHealthChecks(IEndpointRouteBuilder endpoints)
     {
-      // return base.OnMapHealthChecks(endpoints).RequireAuthorization(); // extend default or
       var healthCheckOptions = new HealthCheckOptions
       {
         AllowCachingResponses = false,
@@ -453,6 +452,13 @@ Basic health check //https://localhost:5001/healthCheck can be overriden/extende
 
       return endpoints.MapHealthChecks(HealthCheckPath, healthCheckOptions)
          .RequireAuthorization();
+    }
+```
+or extended:
+```C#
+    protected override IEndpointConventionBuilder OnMapHealthChecks(IEndpointRouteBuilder endpoints)
+    {
+      return base.OnMapHealthChecks(endpoints).RequireAuthorization();
     }
 ```
 
