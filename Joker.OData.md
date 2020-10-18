@@ -401,8 +401,13 @@ Added support for web apis without OData configuration:
   public class ApiStartup : Joker.OData.Startup.ApiStartup
   {
     public ApiStartup(IWebHostEnvironment env)
-      : base(env)
+      : base(env, enableEndpointRouting : true)
     {
+      SetSettings(s =>
+      {
+        s.UseAuthentication = false;
+        s.UseAuthorization = false;
+      });
     }
 
     protected override void OnConfigureServices(IServiceCollection services)
@@ -420,21 +425,6 @@ Added support for web apis without OData configuration:
       var startupSettings = new IISODataWebHostConfig();
       
       await new ApiHost<ApiStartup>().RunAsync(args, startupSettings);
-    }
-  }
-```
-
-```C#
-  public class ApiStartup : Joker.OData.Startup.ApiStartup
-  {
-    public ApiStartup(IWebHostEnvironment env)
-      : base(env, enableEndpointRouting : true)
-    {
-      SetSettings(s =>
-      {
-        s.UseAuthentication = false;
-        s.UseAuthorization = false;
-      });
     }
   }
 ```
