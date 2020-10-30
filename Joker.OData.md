@@ -465,6 +465,14 @@ or extended:
 ### Autofac 5-6 breaking changes (v2.0.0)
 - Autofac.Extensions.DependencyInjection 5.0.1 updated to 7.0.2. See https://github.com/autofac/Autofac/releases/tag/v6.0.0 and bellow
 
+### IEdmModel registration (v2.1.0)
+```C#
+    protected override void OnRegisterEdmModel(IServiceCollection services)
+    {
+      services.AddSingleton(EdmModel); //in this case, it is same as base.OnRegisterEdmModel(services)
+    }
+```
+
 ### List of breaking changes from version 0.9 to 1.0
 
 - ODataStartupConfig was renamed to ODataWebHostConfig
