@@ -473,6 +473,41 @@ or extended:
     }
 ```
 
+### UseCors (v2.1.0)
+```C#
+    public Startup(IWebHostEnvironment env)
+      : base(env)
+    {      
+      SetSettings(startupSettings =>
+      {
+        startupSettings.UseCors = true;
+      });
+    }
+```
+Configure cors policies
+```C#
+    
+    protected override void OnConfigureCorsPolicy(CorsOptions options)
+    {
+      options.AddPolicy(name: MyAllowSpecificOrigins,
+        builder =>
+        {
+          builder.WithOrigins("https://localhost:5003", "http://localhost:3000")
+            .AllowAnyMethod()
+            .AllowAnyHeader()
+            .AllowCredentials();
+        });
+
+      options.DefaultPolicyName = MyAllowSpecificOrigins;
+    }
+          
+    protected override void OnConfigureCorsPolicy(CorsOptions options)
+    {
+      //Sets AllowAnyOrigin, AllowAnyMethod and AllowAnyHeader.
+      AddDefaultCorsPolicy(options);
+    }
+```
+
 ### List of breaking changes from version 0.9 to 1.0
 
 - ODataStartupConfig was renamed to ODataWebHostConfig
