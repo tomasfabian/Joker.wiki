@@ -8,7 +8,7 @@ Visual Studio 2019 with ASP.NET and web development
 Set (multiple) startup project(s) in Joker.sln/Examples:
 * WPF (NET Core 3.1 and NET Framework 4.72) with EntityChangesViewModel example (Joker.WPF.Sample.csproj). If the OData service is running, you can run multiple WPF instances and all will be refreshed via PubSub after Http POST, PATCH, PUT or DELETE. [WPF repository](https://github.com/tomasfabian/SqlTableDependency.Extensions/tree/master/Joker.WPF.Sample).
 * OData server with SqlTableDependencyRedisProvider and EntityFramework (SelfHostedODataService.csproj) or use **docker-compose** as the OData startup project (it runs also Sql server and Redis containers).
-* SelfHostedODataService.csproj also runs Blazor Web assembly (Wasm) sample hosted in AspNet Core. Wasm project name is Blazor\Joker.BlazorApp.Sample.csproj 
+* Blazor\Joker.BlazorApp.Sample.csproj is a client side Blazor Web assembly (Wasm). Subscribes to Sql server data changes. It depends on OData service.
 * OData server with SqlTableDependencyRedisProvider and EntityFrameworkCore (SelfHostedODataService.EFCore.csproj)
 * Console app with SqlTableDependencyProvider and SqlTableDependencyRedisProvider  (SqlTableDependency.Extensions.Sample.csproj)
 * WinUI 3 in Desktop and UWP Preview 1 can be found in Joker\Samples\WinUI3\Joker.WinUI3.Sample.sln. This solution requires at least .NET 5 preview 4 and Visual Studio 2019, version 16.7 Preview 1: 
