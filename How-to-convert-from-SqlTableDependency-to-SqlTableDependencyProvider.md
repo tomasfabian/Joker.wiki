@@ -1,5 +1,5 @@
 ### What are you going to gain:
-- reconnection in case of lost connections to the same conversation handle (database objects) within timeout period
+- reconnection in case of lost connections to the same conversation handle (database objects) within timeout period. You shouldn't lost data changes within timeout period. The messages will be delivered after the reconnection.
 - end to end pub sub to .NET clients via Redis (Joker.Redis and Joker.MVVM). EntityChangesViewModel synchronizes data changes from SqlTableDependencyProvider (MS SQL Server) and also tries to reconnect (refresh data) in case of lost connection with Redis
 - hopefully external dependency bug fix:
 https://github.com/christiandelbianco/monitor-table-change-with-sqltabledependency/issues/188
