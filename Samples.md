@@ -1,6 +1,6 @@
 # Installation instructions
 ### Prerequesities:
-.NET Core 3 or .NET Framework 4.7.2
+.NET 5.0 or .NET Core 3.x or .NET Framework 4.7.2
 https://dotnet.microsoft.com/download
 
 Visual Studio 2019 with ASP.NET and web development
@@ -11,7 +11,7 @@ Set (multiple) startup project(s) in Joker.sln/Examples:
 * Blazor\Joker.BlazorApp.Sample.csproj is a client side Blazor Web assembly (Wasm). Subscribes to Sql server data changes. It depends on OData service.
 * OData server with SqlTableDependencyRedisProvider and EntityFrameworkCore (SelfHostedODataService.EFCore.csproj)
 * Console app with SqlTableDependencyProvider and SqlTableDependencyRedisProvider  (SqlTableDependency.Extensions.Sample.csproj)
-* WinUI 3 in Desktop and UWP Preview 1 can be found in Joker\Samples\WinUI3\Joker.WinUI3.Sample.sln. This solution requires at least .NET 5 preview 4 and Visual Studio 2019, version 16.7 Preview 1: 
+* WinUI 3 in Desktop and UWP Preview 3 can be found in Joker\Samples\WinUI3\Joker.WinUI3.Sample.sln. This solution requires at least .NET 5 and Visual Studio 2019, version 16.9 Preview: 
    1. project "Joker.WinUI3.Desktop (Package)"
    2. project "Joker.WinUI3.UWP.Sample (Universal Windows)"
 
