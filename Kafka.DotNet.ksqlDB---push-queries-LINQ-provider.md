@@ -9,20 +9,20 @@ using Kafka.DotNet.ksqlDB.Extensions.KSql.Linq;
 using Kafka.DotNet.ksqlDB.Extensions.KSql.Query;
 using Kafka.DotNet.ksqlDB.Sample.Model;
 
-      var ksqlDbUrl = @"http:\\localhost:8088";
+var ksqlDbUrl = @"http:\\localhost:8088";
 
-      using var disposable = new KQueryStreamSet<Tweet>(new QbservableProvider(ksqlDbUrl))
-        .Where(p => p.Message != "Hello world" || p.Id == 1)
-        .Select(l => new { l.Message, l.Id })
-        .Take(2)
-        .Subscribe(tweetMessage =>
-        {
-          Console.WriteLine($"{nameof(Tweet)}: {tweetMessage.Id} - {tweetMessage.Message}");
-        }, error => { Console.WriteLine($"Exception: {error.Message}"); }, () => Console.WriteLine("Completed"));
+using var disposable = new KQueryStreamSet<Tweet>(new QbservableProvider(ksqlDbUrl))
+  .Where(p => p.Message != "Hello world" || p.Id == 1)
+  .Select(l => new { l.Message, l.Id })
+  .Take(2)
+  .Subscribe(tweetMessage =>
+  {
+    Console.WriteLine($"{nameof(Tweet)}: {tweetMessage.Id} - {tweetMessage.Message}");
+  }, error => { Console.WriteLine($"Exception: {error.Message}"); }, () => Console.WriteLine("Completed"));
 
-      Console.WriteLine("Press any key to stop the subscription");
+Console.WriteLine("Press any key to stop the subscription");
 
-      Console.ReadKey();
+Console.ReadKey();
 ```
 
 In the above code snippet everything runs in the server side except of the ``` IQbservable<TEntity>.Subscribe``` method.
@@ -44,4 +44,4 @@ run in command line:
 **TODO:**
 - [aggregation functions](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/aggregate-functions/) count and sum with group by 
 - [windowed aggregations](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/)
-- rest of the ksql query syntax (supported operators etc)
+- rest of the [ksql query syntax](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/) (supported operators etc)
