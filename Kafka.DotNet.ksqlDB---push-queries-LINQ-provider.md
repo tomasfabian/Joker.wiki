@@ -25,8 +25,19 @@ Console.WriteLine("Press any key to stop the subscription");
 Console.ReadKey();
 ```
 
-In the above code snippet everything runs in the server side except of the ``` IQbservable<TEntity>.Subscribe``` method.
+In the above code snippet everything runs in the server side except of the ``` IQbservable<TEntity>.Subscribe``` method. It subscribes to your ksqlDB stream created in the following manner:
+```SQL
+CREATE STREAM tweets(id INT, message VARCHAR)
+  WITH (kafka_topic='tweetsTopic', value_format='json', partitions=1);
+```
 
+Run the following insert statement to stream messages with your ksqldb-cli
+```
+docker exec -it $(docker ps -q -f name=ksqldb-cli) ksql http://localhost:8088
+```
+```SQL
+INSERT INTO tweets (id, message) VALUES (1, 'Hello world');
+```
 Sample project can be found under [Examples/Kafka](https://github.com/tomasfabian/Joker/tree/master/Samples/Kafka/Kafka.DotNet.ksqlDB.Sample) solution folder in Joker.sln or Joker.DotNet5.sln 
 
 
