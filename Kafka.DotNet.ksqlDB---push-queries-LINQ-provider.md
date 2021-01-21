@@ -55,4 +55,5 @@ run in command line:
 **TODO:**
 - [aggregation functions](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/aggregate-functions/) count and sum with group by 
 - [windowed aggregations](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/)
+- [joining streams and tables](https://docs.ksqldb.io/en/latest/developer-guide/joins/join-streams-and-tables/)
 - rest of the [ksql query syntax](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/) (supported operators etc)
