@@ -31,6 +31,14 @@ CREATE STREAM tweets(id INT, message VARCHAR)
   WITH (kafka_topic='tweetsTopic', value_format='json', partitions=1);
 ```
 
+LINQ code written in C# is equivalent to this ksql query:
+```SQL
+SELECT Message, Id FROM Tweets
+WHERE Message != 'Hello world' OR Id = 1 
+EMIT CHANGES 
+LIMIT 2;
+```
+
 Run the following insert statement to stream messages with your ksqldb-cli
 ```
 docker exec -it $(docker ps -q -f name=ksqldb-cli) ksql http://localhost:8088
@@ -57,3 +65,34 @@ run in command line:
 - [windowed aggregations](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/)
 - [joining streams and tables](https://docs.ksqldb.io/en/latest/developer-guide/joins/join-streams-and-tables/)
 - rest of the [ksql query syntax](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/) (supported operators etc)
+
+# Setting query parameters
+Default settings:
+```C#
+var queryParameters = new QueryStreamParameters
+{
+  Sql = ksqlQuery,
+  ["auto.offset.reset"] = "earliest"
+};
+```
+New parameters could be added or existing ones changed by overriding CreateQueryParameters:
+
+```C#
+public class TweetsQueryStream : KQueryStreamSet<Tweet>
+{
+  public TweetsQueryStream(string ksqlDbUrl) 
+    : base(new QbservableProvider(ksqlDbUrl))
+  {
+  }
+
+  protected override QueryStreamParameters CreateQueryParameters(string ksqlQuery)
+  {
+    var queryParameters = base.CreateQueryParameters(ksqlQuery);
+
+    queryParameters["auto.offset.reset"] = "latest";
+
+    return queryParameters;
+  }
+}
+```
+CreateQueryParameters also allows you to intercept the generated ksql query. See ksqlQuery parameter.
