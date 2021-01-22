@@ -15,6 +15,7 @@ Set (multiple) startup project(s) in Joker.sln/Examples:
    1. project "Joker.WinUI3.Desktop (Package)"
    2. project "Joker.WinUI3.UWP.Sample (Universal Windows)"
 
+* Kafka.DotNet.ksqlDB.Sample.csproj - LINQ to ksqldb - DotNet ksql push queries provider
 
 ### Git
 `git clone https://github.com/tomasfabian/Joker.git`
