@@ -104,3 +104,16 @@ CreateQueryParameters also allows you to intercept the generated ksql query. See
 | INTEGER | int    |
 | DOUBLE  | double |
 | BOOLEAN | bool   |
+
+### ToObservable moving to [Rx.NET](https://github.com/dotnet/reactive)
+The following code snippet shows how to observe messages on the desired IScheduler: 
+
+```C#
+      var ksqlDbUrl = @"http:\\localhost:8088";
+
+      using var disposable = new TweetsQueryStream(ksqlDbUrl)        
+        .Take(2)     
+        .ToObservable() //client side processing starts here
+        .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
+        .Subscribe(new TweetsObserver());
+```
