@@ -31,7 +31,7 @@ CREATE STREAM tweets(id INT, message VARCHAR)
   WITH (kafka_topic='tweetsTopic', value_format='json', partitions=1);
 ```
 
-LINQ code written in C# is equivalent to this ksql query:
+LINQ code written in C# from the sample is equivalent to this ksql query:
 ```SQL
 SELECT Message, Id FROM Tweets
 WHERE Message != 'Hello world' OR Id = 1 
@@ -96,3 +96,11 @@ public class TweetsQueryStream : KQueryStreamSet<Tweet>
 }
 ```
 CreateQueryParameters also allows you to intercept the generated ksql query. See ksqlQuery parameter.
+
+### Supported data types mapping
+|   ksql  |   c#   |
+|:-------:|:------:|
+| STRING  | string |
+| INTEGER | int    |
+| DOUBLE  | double |
+| BOOLEAN | bool   |
