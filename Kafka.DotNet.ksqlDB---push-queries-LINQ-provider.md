@@ -113,7 +113,7 @@ The following code snippet shows how to observe messages on the desired ISchedul
 
       using var disposable = new TweetsQueryStream(ksqlDbUrl)        
         .Take(2)     
-        .ToObservable() //client side processing starts here
+        .ToObservable() //client side processing starts here lazily after subscription
         .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
         .Subscribe(new TweetsObserver());
 ```
