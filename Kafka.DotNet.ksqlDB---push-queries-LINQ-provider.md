@@ -106,7 +106,7 @@ CreateQueryParameters also allows you to intercept the generated ksql query. See
 | BOOLEAN | bool   |
 
 ### ToObservable moving to [Rx.NET](https://github.com/dotnet/reactive)
-The following code snippet shows how to observe messages on the desired IScheduler: 
+The following code snippet shows how to observe messages on the desired [IScheduler](http://introtorx.com/Content/v1.0.10621.0/15_SchedulingAndThreading.html): 
 
 ```C#
       var ksqlDbUrl = @"http:\\localhost:8088";
