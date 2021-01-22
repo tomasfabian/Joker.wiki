@@ -97,14 +97,6 @@ public class TweetsQueryStream : KQueryStreamSet<Tweet>
 ```
 CreateQueryParameters also allows you to intercept the generated ksql query. See ksqlQuery parameter.
 
-### Supported data types mapping
-|   ksql  |   c#   |
-|:-------:|:------:|
-| STRING  | string |
-| INTEGER | int    |
-| DOUBLE  | double |
-| BOOLEAN | bool   |
-
 ### ToObservable moving to [Rx.NET](https://github.com/dotnet/reactive)
 The following code snippet shows how to observe messages on the desired [IScheduler](http://introtorx.com/Content/v1.0.10621.0/15_SchedulingAndThreading.html): 
 
@@ -117,3 +109,24 @@ The following code snippet shows how to observe messages on the desired [ISchedu
         .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
         .Subscribe(new TweetsObserver());
 ```
+
+### Supported data types mapping
+|   ksql  |   c#   |
+|:-------:|:------:|
+| STRING  | string |
+| INTEGER | int    |
+| DOUBLE  | double |
+| BOOLEAN | bool   |
+
+
+### Supported operators in Where conditions:
+|   ksql   |           meaning           |  c#  |
+|:--------:|:---------------------------:|:----:|
+| =        | is equal to                 | ==   |
+| != or <> | is not equal to             | !=   |
+| <        | is less than                | <    |
+| <=       | is less than or equal to    | <=   |
+| >        | is greater than             | >    |
+| >=       | is greater than or equal to | >=   |
+| AND      | logical AND                 | &&   |
+| OR       | logical OR                  | \|\| |
