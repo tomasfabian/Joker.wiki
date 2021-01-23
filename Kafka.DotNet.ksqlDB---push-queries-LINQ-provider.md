@@ -166,6 +166,16 @@ using var disposable = new TweetsQueryStream(ksqlDbUrl)
   .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
   .Subscribe(new TweetsObserver());
 ```
+Be cautious regarding to server side and client side processings:
+```C#
+Extensions.KSql.Linq.IQbservable<Tweet> queryStream = new TweetsQueryStream(ksqlDbUrl).Take(2);
+
+System.IObservable<Tweet> observable = queryStream.ToObservable();
+
+//All reactive extension methods are available from this point.
+//The not obvious difference is that the processing is done client side, not server side (ksqldb) as in the case of IQbservable:
+observable.Throttle(TimeSpan.FromSeconds(3)).Subscribe();
+```
 
 ### ToQueryString
 ToQueryString is helpful for debugging purposes. Returns the generated ksql query without executing it.
