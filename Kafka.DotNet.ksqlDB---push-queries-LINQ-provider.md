@@ -1,7 +1,7 @@
 This package generates ksql queries from your C# linq queries. You can filter, project and limit your push notifications server side with [ksqlDB push queries](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-rest-api/streaming-endpoint/)
 
 ```
-Install-Package Kafka.DotNet.ksqlDB -Version 0.1.0-alpha
+Install-Package Kafka.DotNet.ksqlDB -Version 0.1.0-alpha2
 ```
 ```C#
 using System;
