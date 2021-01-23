@@ -154,6 +154,47 @@ By overriding InterceptStreamName, the stream name can be changed to the real ST
 
 # ```IQbservable<T>``` extension methods
 
+### Select
+Projects each element of a sequence into a new form.
+```C#
+new TweetsQueryStream(ksqlDbUrl)
+  .Select(l => new { l.RowTime, l.Message });
+```
+Omitting select is equivalent to SELECT *
+### Supported data types mapping
+|   ksql  |   c#   |
+|:-------:|:------:|
+| STRING  | string |
+| INTEGER | int    |
+| BIGINT  | long   |
+| DOUBLE  | double |
+| BOOLEAN | bool   |
+
+### Where
+Filters a sequence of values based on a predicate.
+```C#
+new TweetsQueryStream(ksqlDbUrl)
+  .Where(p => p.Message != "Hello world" || p.Id == 1)
+  .Where(p => p.RowTime >= 1510923225000);
+```
+Multiple Where statements are joined with AND operator. 
+```KSQL
+SELECT * FROM Tweets
+WHERE Message != 'Hello world' OR Id = 1 AND RowTime >= 1510923225000
+```
+
+Supported operators are:
+|   ksql   |           meaning           |  c#  |
+|:--------:|:---------------------------:|:----:|
+| =        | is equal to                 | ==   |
+| != or <> | is not equal to             | !=   |
+| <        | is less than                | <    |
+| <=       | is less than or equal to    | <=   |
+| >        | is greater than             | >    |
+| >=       | is greater than or equal to | >=   |
+| AND      | logical AND                 | &&   |
+| OR       | logical OR                  | \|\| |
+
 ### ToObservable moving to [Rx.NET](https://github.com/dotnet/reactive)
 The following code snippet shows how to observe messages on the desired [IScheduler](http://introtorx.com/Content/v1.0.10621.0/15_SchedulingAndThreading.html): 
 
@@ -185,25 +226,3 @@ var ksql = new TweetsQueryStream(ksqlDbUrl).ToQueryString();
 //prints SELECT * FROM tweets EMIT CHANGES;
 Console.WriteLine(ksql);
 ```
-
-### Supported data types mapping
-|   ksql  |   c#   |
-|:-------:|:------:|
-| STRING  | string |
-| INTEGER | int    |
-| BIGINT  | long   |
-| DOUBLE  | double |
-| BOOLEAN | bool   |
-
-
-### Supported operators in Where conditions:
-|   ksql   |           meaning           |  c#  |
-|:--------:|:---------------------------:|:----:|
-| =        | is equal to                 | ==   |
-| != or <> | is not equal to             | !=   |
-| <        | is less than                | <    |
-| <=       | is less than or equal to    | <=   |
-| >        | is greater than             | >    |
-| >=       | is greater than or equal to | >=   |
-| AND      | logical AND                 | &&   |
-| OR       | logical OR                  | \|\| |
