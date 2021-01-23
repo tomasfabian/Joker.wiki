@@ -116,6 +116,7 @@ The following code snippet shows how to observe messages on the desired [ISchedu
 |:-------:|:------:|
 | STRING  | string |
 | INTEGER | int    |
+| BIGINT  | long   |
 | DOUBLE  | double |
 | BOOLEAN | bool   |
 
