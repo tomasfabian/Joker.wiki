@@ -155,7 +155,7 @@ By overriding InterceptStreamName, the stream name can be changed to the real ST
 # ```IQbservable<T>``` extension methods
 
 ### Select
-Projects each element of a sequence into a new form.
+Projects each element of a stream into a new form.
 ```C#
 new TweetsQueryStream(ksqlDbUrl)
   .Select(l => new { l.RowTime, l.Message });
@@ -171,7 +171,7 @@ Omitting select is equivalent to SELECT *
 | BOOLEAN | bool   |
 
 ### Where
-Filters a sequence of values based on a predicate.
+Filters a stream of values based on a predicate.
 ```C#
 new TweetsQueryStream(ksqlDbUrl)
   .Where(p => p.Message != "Hello world" || p.Id == 1)
@@ -197,7 +197,7 @@ Supported operators are:
 | OR       | logical OR                  | \|\| |
 
 ### Take (Limit)
-Returns a specified number of contiguous elements from the start of a sequence. Depends on the 'auto.topic.offset' parameter.
+Returns a specified number of contiguous elements from the start of a stream. Depends on the 'auto.topic.offset' parameter.
 ```C#
 new TweetsQueryStream(ksqlDbUrl)
   .Take(2);
