@@ -98,6 +98,18 @@ public class TweetsQueryStream : KQueryStreamSet<Tweet>
 ```
 CreateQueryParameters also allows you to intercept the generated ksql query. See ksqlQuery parameter.
 
+### Record (row) class
+Record class is a base class for rows returned in push queries. It has a RowTime property.
+
+```C#
+public class Tweet : Kafka.DotNet.ksqlDB.Extensions.KSql.Query.Record
+{
+  public string Message { get; set; }
+}
+
+new KQueryStreamSet<Tweet>();
+```
+
 # ```IQbservable<T>``` extension methods
 
 ### ToObservable moving to [Rx.NET](https://github.com/dotnet/reactive)
