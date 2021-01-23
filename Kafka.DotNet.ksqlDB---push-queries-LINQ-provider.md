@@ -181,6 +181,7 @@ Multiple Where statements are joined with AND operator.
 ```KSQL
 SELECT * FROM Tweets
 WHERE Message != 'Hello world' OR Id = 1 AND RowTime >= 1510923225000
+EMIT CHANGES;
 ```
 
 Supported operators are:
@@ -194,6 +195,16 @@ Supported operators are:
 | >=       | is greater than or equal to | >=   |
 | AND      | logical AND                 | &&   |
 | OR       | logical OR                  | \|\| |
+
+### Take (Limit)
+Returns a specified number of contiguous elements from the start of a sequence. Depends on the 'auto.topic.offset' parameter.
+```C#
+new TweetsQueryStream(ksqlDbUrl)
+  .Take(2);
+```
+```SQL
+SELECT * from tweets EMIT CHANGES LIMIT 2;
+```
 
 ### ToObservable moving to [Rx.NET](https://github.com/dotnet/reactive)
 The following code snippet shows how to observe messages on the desired [IScheduler](http://introtorx.com/Content/v1.0.10621.0/15_SchedulingAndThreading.html): 
