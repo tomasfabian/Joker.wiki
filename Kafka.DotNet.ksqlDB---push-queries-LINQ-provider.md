@@ -98,7 +98,7 @@ public class TweetsQueryStream : KQueryStreamSet<Tweet>
 ```
 CreateQueryParameters also allows you to intercept the generated ksql query. See ksqlQuery parameter.
 
-### Record (row) class
+### Record (row) class (preview3)
 Record class is a base class for rows returned in push queries. It has a RowTime property.
 
 ```C#
@@ -109,6 +109,48 @@ public class Tweet : Kafka.DotNet.ksqlDB.Extensions.KSql.Query.Record
 
 new KQueryStreamSet<Tweet>();
 ```
+
+### Interception of the stream name (preview 3)
+The stream name is extracted from the record type name and trivially extended with 's' at the end. 
+For example with Person type the following ksql query is generated (FROM {stream_name}):
+```SQL
+SELECT * FROM Persons EMIT CHANGES;
+```
+
+The stream name could be intercepted and changed in the following way:
+```C#
+public class PeopleQueryStream : KQueryStreamSet<Person>
+{
+  public PeopleQueryStream(string ksqlDbUrl)
+    : base(new QbservableProvider(ksqlDbUrl))
+  {
+  }
+
+  public override IKSqlQueryGenerator CreateKSqlQueryGenerator()
+  {
+    return new EnglishKSqlQueryGenerator();
+  }
+
+  private class EnglishKSqlQueryGenerator : KSqlQueryGenerator
+  {
+    //Install-Package Pluralize.NET -Version 1.0.2
+    private static readonly IPluralize EnglishPluralizationService = new Pluralizer();
+
+    protected override string InterceptStreamName(string value)
+    {
+      var baseStreamName = base.InterceptStreamName(value);//trivially adds s to the end of the value
+
+      return EnglishPluralizationService.Pluralize(value);
+    }
+  }
+}
+```
+Generated ksql:
+```SQL
+SELECT * FROM People EMIT CHANGES;
+```
+By overriding InterceptStreamName, the stream name can be changed to the real STREAMs name in ksqldb, in case that the convention does not satisfy your needs.
+
 
 # ```IQbservable<T>``` extension methods
 
