@@ -98,17 +98,28 @@ public class TweetsQueryStream : KQueryStreamSet<Tweet>
 ```
 CreateQueryParameters also allows you to intercept the generated ksql query. See ksqlQuery parameter.
 
+# ```IQbservable<T>``` extension methods
+
 ### ToObservable moving to [Rx.NET](https://github.com/dotnet/reactive)
 The following code snippet shows how to observe messages on the desired [IScheduler](http://introtorx.com/Content/v1.0.10621.0/15_SchedulingAndThreading.html): 
 
 ```C#
-      var ksqlDbUrl = @"http:\\localhost:8088";
+var ksqlDbUrl = @"http:\\localhost:8088";
 
-      using var disposable = new TweetsQueryStream(ksqlDbUrl)        
-        .Take(2)     
-        .ToObservable() //client side processing starts here lazily after subscription
-        .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
-        .Subscribe(new TweetsObserver());
+using var disposable = new TweetsQueryStream(ksqlDbUrl)        
+  .Take(2)     
+  .ToObservable() //client side processing starts here lazily after subscription
+  .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
+  .Subscribe(new TweetsObserver());
+```
+
+### ToQueryString
+ToQueryString is helpful for debugging purposes. Returns the generated ksql query without executing it.
+```C#
+var ksql = new TweetsQueryStream(ksqlDbUrl).ToQueryString();
+
+//prints SELECT * FROM tweets EMIT CHANGES;
+Console.WriteLine(ksql);
 ```
 
 ### Supported data types mapping
