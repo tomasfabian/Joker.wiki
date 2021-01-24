@@ -174,3 +174,34 @@ var ksql = new TweetsQueryStream(ksqlDbUrl).ToQueryString();
 //prints SELECT * FROM tweets EMIT CHANGES;
 Console.WriteLine(ksql);
 ```
+
+# Preview3
+### GroupBy
+
+Count the number of rows. When * is specified, the count returned will be the total number of rows.
+```C#
+var ksqlDbUrl = @"http:\\localhost:8088";
+var contextOptions = new KSqlDBContextOptions(ksqlDbUrl);
+var context = new KSqlDBContext(contextOptions);
+
+context.CreateStreamSet<Tweet>()
+  .GroupBy(c => c.Id)
+  .Select(g => new { Id = g.Key, Count = g.Count() })
+  .Subscribe(count =>
+  {
+    Console.WriteLine($"{count.Id} Count: {count.Count}");
+    Console.WriteLine();
+  }, error => { Console.WriteLine($"Exception: {error.Message}"); }, () => Console.WriteLine("Completed"));
+```
+```SQL
+SELECT Id, COUNT(*) Count FROM Tweets GROUP BY Id EMIT CHANGES;
+```
+Or
+```C#
+context.CreateStreamSet<Tweet>()
+  .GroupBy(c => c.Id)
+  .Select(g => g.Count()); 
+```
+```SQL
+SELECT COUNT(*) FROM Tweets GROUP BY Id EMIT CHANGES;
+```
