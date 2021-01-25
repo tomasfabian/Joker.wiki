@@ -10,9 +10,8 @@ using Kafka.DotNet.ksqlDB.Extensions.KSql.Query;
 using Kafka.DotNet.ksqlDB.Sample.Model;
 
 var ksqlDbUrl = @"http:\\localhost:8088";
-var contextOptions = new KSqlDBContextOptions(ksqlDbUrl);
 
-var context = new KSqlDBContext(contextOptions);
+var context = new KSqlDBContext(ksqlDbUrl);
 
 using var disposable = context.CreateStreamSet<Tweet>()
   .Where(p => p.Message != "Spoiler" || p.Id == 1)
@@ -72,17 +71,16 @@ run in command line:
 
 # Setting query parameters
 Default settings:
-'auto.offset.reset' is set to earliest by default. 
+'auto.offset.reset' is set to 'earliest' by default. 
 New parameters could be added or existing ones changed in the following manner:
 ```C#
-var ksqlDbUrl = @"http:\\localhost:8088";
-var contextOptions = new KSqlDBContextOptions(ksqlDbUrl);
+var contextOptions = new KSqlDBContextOptions(@"http:\\localhost:8088");
 
 contextOptions.QueryStreamParameters["auto.offset.reset"] = "latest";
 ```
 
-### Record (row) class (preview3)
-Record class is a base class for rows returned in push queries. It has a RowTime property.
+### Record (row) class
+Record class is a base class for rows returned in push queries. It has a 'RowTime' property.
 
 ```C#
 public class Tweet : Kafka.DotNet.ksqlDB.Extensions.KSql.Query.Record
@@ -90,7 +88,37 @@ public class Tweet : Kafka.DotNet.ksqlDB.Extensions.KSql.Query.Record
   public string Message { get; set; }
 }
 
-context.CreateStreamSet<Tweet>();
+context.CreateStreamSet<Tweet>()
+  .Select(c => new { c.RowTime, c.Message });
+```
+
+### Overriding stream name
+Stream names are generated based on the generic record types. They are pluralized with Pluralize.NET package
+```C#
+context.CreateStreamSet<Person>();
+```
+```SQL
+FROM People
+```
+This can be disabled:
+```C#
+var contextOptions = new KSqlDBContextOptions(@"http:\\localhost:8088")
+{
+  ShouldPluralizeStreamName = false
+};
+
+new KSqlDBContext(contextOptions).CreateStreamSet<Person>();
+```
+```SQL
+FROM Person
+```
+
+Setting an arbitrary stream name:
+```C#
+context.CreateStreamSet<Tweet>("custom_topic_name");
+```
+```SQL
+FROM custom_topic_name
 ```
 
 # ```IQbservable<T>``` extension methods
