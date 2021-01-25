@@ -12,7 +12,7 @@ using Kafka.DotNet.ksqlDB.Sample.Model;
 var ksqlDbUrl = @"http:\\localhost:8088";
 
 using var disposable = new KQueryStreamSet<Tweet>(new QbservableProvider(ksqlDbUrl))
-  .Where(p => p.Message != "Hello world" || p.Id == 1)
+  .Where(p => p.Message != "Spoiler" || p.Id == 1)
   .Select(l => new { l.Message, l.Id })
   .Take(2)
   .Subscribe(tweetMessage =>
