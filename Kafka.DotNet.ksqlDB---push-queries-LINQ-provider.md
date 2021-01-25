@@ -1,7 +1,7 @@
 This package generates ksql queries from your C# linq queries. You can filter, project and limit your push notifications server side with [ksqlDB push queries](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-rest-api/streaming-endpoint/)
 
 ```
-Install-Package Kafka.DotNet.ksqlDB -Version 0.1.0-alpha2
+Install-Package Kafka.DotNet.ksqlDB -Version 0.1.0-alpha3
 ```
 ```C#
 using System;
@@ -10,8 +10,11 @@ using Kafka.DotNet.ksqlDB.Extensions.KSql.Query;
 using Kafka.DotNet.ksqlDB.Sample.Model;
 
 var ksqlDbUrl = @"http:\\localhost:8088";
+var contextOptions = new KSqlDBContextOptions(ksqlDbUrl);
 
-using var disposable = new KQueryStreamSet<Tweet>(new QbservableProvider(ksqlDbUrl))
+var context = new KSqlDBContext(contextOptions);
+
+using var disposable = context.CreateStreamSet<Tweet>()
   .Where(p => p.Message != "Spoiler" || p.Id == 1)
   .Select(l => new { l.Message, l.Id })
   .Take(2)
@@ -69,13 +72,14 @@ run in command line:
 
 # Setting query parameters
 Default settings:
+'auto.offset.reset' is set to earliest by default. 
+New parameters could be added or existing ones changed in the following manner:
 ```C#
-var queryParameters = new QueryStreamParameters
-{
-  ["auto.offset.reset"] = "earliest"
-};
+var ksqlDbUrl = @"http:\\localhost:8088";
+var contextOptions = new KSqlDBContextOptions(ksqlDbUrl);
+
+contextOptions.QueryStreamParameters["auto.offset.reset"] = "latest";
 ```
-New parameters could be added or existing ones changed by overriding CreateQueryParameters:
 
 ### Record (row) class (preview3)
 Record class is a base class for rows returned in push queries. It has a RowTime property.
@@ -86,7 +90,7 @@ public class Tweet : Kafka.DotNet.ksqlDB.Extensions.KSql.Query.Record
   public string Message { get; set; }
 }
 
-new KQueryStreamSet<Tweet>();
+context.CreateStreamSet<Tweet>();
 ```
 
 # ```IQbservable<T>``` extension methods
@@ -94,7 +98,7 @@ new KQueryStreamSet<Tweet>();
 ### Select
 Projects each element of a stream into a new form.
 ```C#
-new TweetsQueryStream(ksqlDbUrl)
+context.CreateStreamSet<Tweet>()
   .Select(l => new { l.RowTime, l.Message });
 ```
 Omitting select is equivalent to SELECT *
@@ -110,7 +114,7 @@ Omitting select is equivalent to SELECT *
 ### Where
 Filters a stream of values based on a predicate.
 ```C#
-new TweetsQueryStream(ksqlDbUrl)
+context.CreateStreamSet<Tweet>()
   .Where(p => p.Message != "Hello world" || p.Id == 1)
   .Where(p => p.RowTime >= 1510923225000);
 ```
@@ -136,7 +140,7 @@ Supported operators are:
 ### Take (Limit)
 Returns a specified number of contiguous elements from the start of a stream. Depends on the 'auto.topic.offset' parameter.
 ```C#
-new TweetsQueryStream(ksqlDbUrl)
+context.CreateStreamSet<Tweet>()
   .Take(2);
 ```
 ```SQL
@@ -149,7 +153,7 @@ The following code snippet shows how to observe messages on the desired [ISchedu
 ```C#
 var ksqlDbUrl = @"http:\\localhost:8088";
 
-using var disposable = new TweetsQueryStream(ksqlDbUrl)        
+using var disposable = context.CreateStreamSet<Tweet>()        
   .Take(2)     
   .ToObservable() //client side processing starts here lazily after subscription
   .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
@@ -157,7 +161,7 @@ using var disposable = new TweetsQueryStream(ksqlDbUrl)
 ```
 Be cautious regarding to server side and client side processings:
 ```C#
-Extensions.KSql.Linq.IQbservable<Tweet> queryStream = new TweetsQueryStream(ksqlDbUrl).Take(2);
+Extensions.KSql.Linq.IQbservable<Tweet> queryStream = context.CreateStreamSet<Tweet>().Take(2);
 
 System.IObservable<Tweet> observable = queryStream.ToObservable();
 
@@ -169,13 +173,12 @@ observable.Throttle(TimeSpan.FromSeconds(3)).Subscribe();
 ### ToQueryString
 ToQueryString is helpful for debugging purposes. Returns the generated ksql query without executing it.
 ```C#
-var ksql = new TweetsQueryStream(ksqlDbUrl).ToQueryString();
+var ksql = context.CreateStreamSet<Tweet>().ToQueryString();
 
 //prints SELECT * FROM tweets EMIT CHANGES;
 Console.WriteLine(ksql);
 ```
 
-# Preview3
 ### GroupBy
 
 Count the number of rows. When * is specified, the count returned will be the total number of rows.
