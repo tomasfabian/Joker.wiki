@@ -208,7 +208,7 @@ Console.WriteLine(ksql);
 ```
 
 ### GroupBy
-
+#### Count
 Count the number of rows. When * is specified, the count returned will be the total number of rows.
 ```C#
 var ksqlDbUrl = @"http:\\localhost:8088";
@@ -235,6 +235,18 @@ context.CreateStreamSet<Tweet>()
 ```
 ```SQL
 SELECT COUNT(*) FROM Tweets GROUP BY Id EMIT CHANGES;
+```
+
+#### Sum (Not released)
+```C#
+context.CreateStreamSet<Tweet>()
+        .GroupBy(c => c.Id)
+        //.Select(g => g.Sum(c => c.Amount))
+        .Select(g => new { Id = g.Key, Agg = g.Sum(c => c.Amount)})
+```
+Equivalent to KSql:
+```SQL
+SELECT Id, SUM(Amount) Agg FROM Tweets GROUP BY Id EMIT CHANGES;
 ```
 
 ### ToAsyncEnumerable (Not released)
