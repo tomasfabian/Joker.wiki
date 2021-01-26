@@ -236,3 +236,12 @@ context.CreateStreamSet<Tweet>()
 ```SQL
 SELECT COUNT(*) FROM Tweets GROUP BY Id EMIT CHANGES;
 ```
+
+### ToAsyncEnumerable (Not released)
+Creates an [async iterator](https://docs.microsoft.com/en-us/archive/msdn-magazine/2019/november/csharp-iterating-with-async-enumerables-in-csharp-8) from the query:
+```C#
+var asyncTweetsEnumerable = context.CreateStreamSet<Tweet>().ToAsyncEnumerable();
+
+await foreach (var tweet in asyncTweetsEnumerable)
+  Console.WriteLine(tweet.Message);
+```
