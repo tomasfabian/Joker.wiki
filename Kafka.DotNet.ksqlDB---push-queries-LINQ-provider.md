@@ -252,8 +252,9 @@ SELECT Id, SUM(Amount) Agg FROM Tweets GROUP BY Id EMIT CHANGES;
 ### ToAsyncEnumerable (Not released)
 Creates an [async iterator](https://docs.microsoft.com/en-us/archive/msdn-magazine/2019/november/csharp-iterating-with-async-enumerables-in-csharp-8) from the query:
 ```C#
+var cts = new CancellationTokenSource();
 var asyncTweetsEnumerable = context.CreateStreamSet<Tweet>().ToAsyncEnumerable();
 
-await foreach (var tweet in asyncTweetsEnumerable)
+await foreach (var tweet in asyncTweetsEnumerable.WithCancellation(cts.Token))
   Console.WriteLine(tweet.Message);
 ```
