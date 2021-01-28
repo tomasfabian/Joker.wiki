@@ -258,3 +258,22 @@ var asyncTweetsEnumerable = context.CreateStreamSet<Tweet>().ToAsyncEnumerable()
 await foreach (var tweet in asyncTweetsEnumerable.WithCancellation(cts.Token))
   Console.WriteLine(tweet.Message);
 ```
+
+### WindowedBy (Not released)
+Creation of windowed aggregation
+
+[Tumbling window](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/#tumbling-window):
+```C#
+var context = new TransactionsDbProvider(TestParameters.KsqlDBUrl);
+
+var windowedQuery = context.CreateStreamSet<Transaction>()
+  .WindowedBy(new TimeWindows(Duration.OfSeconds(5)).WithGracePeriod(Duration.OfHours(2)))
+  .GroupBy(c => c.CardNumber)
+  .Select(g => new { CardNumber = g.Key, Count = g.Count() });
+```
+
+```KSQL
+SELECT CardNumber, COUNT(*) Count FROM Transactions 
+  WINDOW TUMBLING (SIZE 5 SECONDS, GRACE PERIOD 2 HOURS) 
+  GROUP BY CardNumber EMIT CHANGES;
+```
