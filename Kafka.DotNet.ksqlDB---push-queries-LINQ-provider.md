@@ -277,3 +277,20 @@ SELECT CardNumber, COUNT(*) Count FROM Transactions
   WINDOW TUMBLING (SIZE 5 SECONDS, GRACE PERIOD 2 HOURS) 
   GROUP BY CardNumber EMIT CHANGES;
 ```
+
+[Hopping window](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/#hopping-window):
+```C#
+
+var subscription = context.CreateStreamSet<Tweet>()
+  .GroupBy(c => c.Id)
+  .WindowedBy(new HoppingWindows(Duration.OfSeconds(5)).WithAdvanceBy(Duration.OfSeconds(4)).WithRetention(Duration.OfDays(7)))
+  .Select(g => new { Id = g.Key, Count = g.Count() })
+  .Subscribe(c => { Console.WriteLine($"{c.Id}: {c.Count}"); }, exception => {});
+```
+
+```KSQL
+SELECT Id, COUNT(*) Count FROM Tweets 
+  WINDOW HOPPING (SIZE 5 SECONDS, ADVANCE BY 10 SECONDS, RETENTION 7 DAYS) 
+  GROUP BY Id EMIT CHANGES;
+```
+Window advancement interval should be more than zero and less than window duration
