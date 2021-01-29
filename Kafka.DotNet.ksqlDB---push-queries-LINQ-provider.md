@@ -61,14 +61,6 @@ run in command line:
 
 ```docker compose up -d```
 
-
-**TODO:**
-- [aggregation functions](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/aggregate-functions/) count and sum with group by 
-- [windowed aggregations](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/)
-- [joining streams and tables](https://docs.ksqldb.io/en/latest/developer-guide/joins/join-streams-and-tables/)
-- rest of the [ksql query syntax](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/) (supported operators etc)
-- backpressure support
-
 # Setting query parameters
 Default settings:
 'auto.offset.reset' is set to 'earliest' by default. 
@@ -294,3 +286,11 @@ SELECT WindowStart, WindowEnd, Id, COUNT(*) Count FROM Tweets
   GROUP BY Id EMIT CHANGES;
 ```
 Window advancement interval should be more than zero and less than window duration
+
+
+**TODO:**
+- [aggregation functions](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/aggregate-functions/) count and sum with group by 
+- [windowed aggregations](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/)
+- [joining streams and tables](https://docs.ksqldb.io/en/latest/developer-guide/joins/join-streams-and-tables/)
+- rest of the [ksql query syntax](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/) (supported operators etc)
+- backpressure support
