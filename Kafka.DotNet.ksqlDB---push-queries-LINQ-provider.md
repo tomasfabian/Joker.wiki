@@ -287,6 +287,15 @@ SELECT WindowStart, WindowEnd, Id, COUNT(*) Count FROM Tweets
 ```
 Window advancement interval should be more than zero and less than window duration
 
+### Functions
+```C#
+l => l.Message.ToLower() != "hi";
+l => l.Message.ToUpper() != "HI";
+```
+```KSQL
+LCASE(Latitude) != 'hi'
+UCASE(Latitude) != 'HI'
+```
 
 **TODO:**
 - [aggregation functions](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/aggregate-functions/) count and sum with group by 
