@@ -284,12 +284,12 @@ SELECT CardNumber, COUNT(*) Count FROM Transactions
 var subscription = context.CreateStreamSet<Tweet>()
   .GroupBy(c => c.Id)
   .WindowedBy(new HoppingWindows(Duration.OfSeconds(5)).WithAdvanceBy(Duration.OfSeconds(4)).WithRetention(Duration.OfDays(7)))
-  .Select(g => new { Id = g.Key, Count = g.Count() })
-  .Subscribe(c => { Console.WriteLine($"{c.Id}: {c.Count}"); }, exception => {});
+  .Select(g => new { g.WindowStart, g.WindowEnd, Id = g.Key, Count = g.Count() })
+  .Subscribe(c => { Console.WriteLine($"{c.Id}: {c.Count}: {c.WindowStart}: {c.WindowEnd}"); }, exception => {});
 ```
 
 ```KSQL
-SELECT Id, COUNT(*) Count FROM Tweets 
+SELECT WindowStart, WindowEnd, Id, COUNT(*) Count FROM Tweets 
   WINDOW HOPPING (SIZE 5 SECONDS, ADVANCE BY 10 SECONDS, RETENTION 7 DAYS) 
   GROUP BY Id EMIT CHANGES;
 ```
