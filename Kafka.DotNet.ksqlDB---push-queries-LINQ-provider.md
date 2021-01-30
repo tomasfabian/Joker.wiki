@@ -179,7 +179,7 @@ using var disposable = context.CreateQueryStream<Tweet>()
 ```
 Be cautious regarding to server side and client side processings:
 ```C#
-Extensions.KSql.Linq.IQbservable<Tweet> queryStream = context.CreateQueryStream<Tweet>().Take(2);
+KSql.Linq.IQbservable<Tweet> queryStream = context.CreateQueryStream<Tweet>().Take(2);
 
 System.IObservable<Tweet> observable = queryStream.ToObservable();
 
