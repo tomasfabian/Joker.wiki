@@ -254,7 +254,7 @@ Creation of windowed aggregation
 
 [Tumbling window](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/#tumbling-window):
 ```C#
-var context = new TransactionsDbProvider(TestParameters.KsqlDBUrl);
+var context = new TransactionsDbProvider(ksqlDBUrl);
 
 var windowedQuery = context.CreateQueryStream<Transaction>()
   .WindowedBy(new TimeWindows(Duration.OfSeconds(5)).WithGracePeriod(Duration.OfHours(2)))
@@ -285,7 +285,7 @@ SELECT WindowStart, WindowEnd, Id, COUNT(*) Count FROM Tweets
 ```
 Window advancement interval should be more than zero and less than window duration
 
-### Functions
+### String Functions UCase, LCase (v.0.1.0)
 ```C#
 l => l.Message.ToLower() != "hi";
 l => l.Message.ToUpper() != "HI";
