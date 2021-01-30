@@ -27,7 +27,7 @@ Console.WriteLine("Press any key to stop the subscription");
 Console.ReadKey();
 ```
 
-In the above code snippet everything runs in the server side except of the ``` IQbservable<TEntity>.Subscribe``` method. It subscribes to your ksqlDB stream created in the following manner:
+In the above code snippet everything runs server side except of the ``` IQbservable<TEntity>.Subscribe``` method. It subscribes to your ksqlDB stream created in the following manner:
 ```SQL
 CREATE STREAM tweets(id INT, message VARCHAR)
   WITH (kafka_topic='tweetsTopic', value_format='json', partitions=1);
