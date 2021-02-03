@@ -1,4 +1,4 @@
-This package generates ksql queries from your C# linq queries. You can filter, project and limit your push notifications server side with [ksqlDB push queries](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-rest-api/streaming-endpoint/)
+This package generates ksql queries from your .NET C# linq queries. You can filter, project and limit your push notifications server side with [ksqlDB push queries](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-rest-api/streaming-endpoint/)
 
 ```
 Install-Package Kafka.DotNet.ksqlDB -Version 0.1.0
@@ -27,10 +27,10 @@ Console.WriteLine("Press any key to stop the subscription");
 Console.ReadKey();
 ```
 
-In the above code snippet everything runs server side except of the ``` IQbservable<TEntity>.Subscribe``` method. It subscribes to your ksqlDB stream created in the following manner:
+In the above mentioned code snippet everything runs server side except of the ``` IQbservable<TEntity>.Subscribe``` method. It subscribes to your ksqlDB stream created in the following manner:
 ```SQL
 CREATE STREAM tweets(id INT, message VARCHAR)
-  WITH (kafka_topic='tweetsTopic', value_format='json', partitions=1);
+  WITH (kafka_topic='tweetsTopic', value_format='JSON', partitions=1);
 ```
 
 LINQ code written in C# from the sample is equivalent to this ksql query:
@@ -41,12 +41,13 @@ EMIT CHANGES
 LIMIT 2;
 ```
 
-Run the following insert statement to stream messages with your ksqldb-cli
+Run the following insert statements to stream some messages with your ksqldb-cli
 ```
 docker exec -it $(docker ps -q -f name=ksqldb-cli) ksql http://localhost:8088
 ```
 ```SQL
 INSERT INTO tweets (id, message) VALUES (1, 'Hello world');
+INSERT INTO tweets (id, message) VALUES (2, 'ksqlDB rulez!');
 ```
 Sample project can be found under [Examples/Kafka](https://github.com/tomasfabian/Joker/tree/master/Samples/Kafka/Kafka.DotNet.ksqlDB.Sample) solution folder in Joker.sln or Joker.DotNet5.sln 
 
@@ -61,7 +62,7 @@ run in command line:
 
 ```docker compose up -d```
 
-# Setting query parameters
+# Setting query parameters (v.0.1.0)
 Default settings:
 'auto.offset.reset' is set to 'earliest' by default. 
 New parameters could be added or existing ones changed in the following manner:
@@ -71,7 +72,7 @@ var contextOptions = new KSqlDBContextOptions(@"http:\\localhost:8088");
 contextOptions.QueryStreamParameters["auto.offset.reset"] = "latest";
 ```
 
-### Record (row) class
+### Record (row) class (v.0.1.0)
 Record class is a base class for rows returned in push queries. It has a 'RowTime' property.
 
 ```C#
@@ -84,7 +85,7 @@ context.CreateQueryStream<Tweet>()
   .Select(c => new { c.RowTime, c.Message });
 ```
 
-### Overriding stream name
+### Overriding stream name (v.0.1.0)
 Stream names are generated based on the generic record types. They are pluralized with Pluralize.NET package
 ```C#
 context.CreateQueryStream<Person>();
@@ -115,7 +116,7 @@ FROM custom_topic_name
 
 # ```IQbservable<T>``` extension methods
 
-### Select
+### Select (v.0.1.0)
 Projects each element of a stream into a new form.
 ```C#
 context.CreateQueryStream<Tweet>()
@@ -131,7 +132,7 @@ Omitting select is equivalent to SELECT *
 | DOUBLE  | double |
 | BOOLEAN | bool   |
 
-### Where
+### Where (v.0.1.0)
 Filters a stream of values based on a predicate.
 ```C#
 context.CreateQueryStream<Tweet>()
@@ -157,7 +158,7 @@ Supported operators are:
 | AND      | logical AND                 | &&   |
 | OR       | logical OR                  | \|\| |
 
-### Take (Limit)
+### Take (Limit) (v.0.1.0)
 Returns a specified number of contiguous elements from the start of a stream. Depends on the 'auto.topic.offset' parameter.
 ```C#
 context.CreateQueryStream<Tweet>()
@@ -188,7 +189,7 @@ System.IObservable<Tweet> observable = queryStream.ToObservable();
 observable.Throttle(TimeSpan.FromSeconds(3)).Subscribe();
 ```
 
-### ToQueryString
+### ToQueryString (v.0.1.0)
 ToQueryString is helpful for debugging purposes. Returns the generated ksql query without executing it.
 ```C#
 var ksql = context.CreateQueryStream<Tweet>().ToQueryString();
@@ -197,8 +198,8 @@ var ksql = context.CreateQueryStream<Tweet>().ToQueryString();
 Console.WriteLine(ksql);
 ```
 
-### GroupBy
-#### Count
+### GroupBy (v.0.1.0)
+#### Count (v.0.1.0)
 Count the number of rows. When * is specified, the count returned will be the total number of rows.
 ```C#
 var ksqlDbUrl = @"http:\\localhost:8088";
@@ -239,7 +240,7 @@ Equivalent to KSql:
 SELECT Id, SUM(Amount) Agg FROM Tweets GROUP BY Id EMIT CHANGES;
 ```
 
-### ToAsyncEnumerable
+### ToAsyncEnumerable (v.0.1.0)
 Creates an [async iterator](https://docs.microsoft.com/en-us/archive/msdn-magazine/2019/november/csharp-iterating-with-async-enumerables-in-csharp-8) from the query:
 ```C#
 var cts = new CancellationTokenSource();
@@ -249,12 +250,12 @@ await foreach (var tweet in asyncTweetsEnumerable.WithCancellation(cts.Token))
   Console.WriteLine(tweet.Message);
 ```
 
-### WindowedBy
+### WindowedBy (v.0.1.0)
 Creation of windowed aggregation
 
 [Tumbling window](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/#tumbling-window):
 ```C#
-var context = new TransactionsDbProvider(ksqlDBUrl);
+var context = new TransactionsDbProvider(ksqlDbUrl);
 
 var windowedQuery = context.CreateQueryStream<Transaction>()
   .WindowedBy(new TimeWindows(Duration.OfSeconds(5)).WithGracePeriod(Duration.OfHours(2)))
@@ -270,7 +271,6 @@ SELECT CardNumber, COUNT(*) Count FROM Transactions
 
 [Hopping window](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/#hopping-window):
 ```C#
-
 var subscription = context.CreateQueryStream<Tweet>()
   .GroupBy(c => c.Id)
   .WindowedBy(new HoppingWindows(Duration.OfSeconds(5)).WithAdvanceBy(Duration.OfSeconds(4)).WithRetention(Duration.OfDays(7)))
@@ -295,9 +295,163 @@ LCASE(Latitude) != 'hi'
 UCASE(Latitude) != 'HI'
 ```
 
+# v0.2.0 preview
+```
+Install-Package Kafka.DotNet.ksqlDB -Version 0.2.0-RC1
+```
+
+### Having (v.0.2.0)
+```C#
+var query = context.CreateQueryStream<Tweet>()
+  .GroupBy(c => c.Id)
+  .Having(c => c.Count() > 2)
+  .Select(g => new { Id = g.Key, Count = g.Count()});
+```
+KSQL:
+```KSQL
+SELECT Id, COUNT(*) Count FROM Tweets GROUP BY Id HAVING Count(*) > 2 EMIT CHANGES;
+```
+
+### Session Window (v.0.2.0)
+A [session window](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/#session-window) aggregates records into a session, which represents a period of activity separated by a specified gap of inactivity, or "idleness". 
+```C#
+var query = context.CreateQueryStream<Transaction>()
+  .GroupBy(c => c.CardNumber)
+  .WindowedBy(new SessionWindow(Duration.OfSeconds(5)))
+  .Select(g => new { CardNumber = g.Key, Count = g.Count() });
+```
+KSQL:
+```KSQL
+SELECT CardNumber, COUNT(*) Count FROM Transactions 
+  WINDOW SESSION (5 SECONDS)
+  GROUP BY CardNumber 
+  EMIT CHANGES;
+```
+
+### Inner Joins (v.0.2.0)
+How to [join table and table](https://kafka-tutorials.confluent.io/join-a-table-to-a-table/ksql.html)
+```C#
+public class Movie : Record
+{
+  public string Title { get; set; }
+  public int Id { get; set; }
+  public int Release_Year { get; set; }
+}
+
+public class Lead_Actor : Record
+{
+  public string Title { get; set; }
+  public string Actor_Name { get; set; }
+}
+
+var query = context.CreateQueryStream<Movie>()
+  .Join(
+    context.CreateQueryStream<Lead_Actor>(nameof(Lead_Actor)),
+    movie => movie.Title,
+    actor => actor.Title,
+    (movie, actor) => new
+    {
+      movie.Id,
+      Title = movie.Title,
+      movie.Release_Year,
+      ActorName = K.Functions.RPad(K.Functions.LPad(actor.Actor_Name.ToUpper(), 15, "*"), 25, "^"),
+      ActorTitle = actor.Title
+    }
+  );
+
+var joinQueryString = query.ToQueryString();
+```
+KSQL:
+```KSQL
+SELECT M.Id Id, M.Title Title, M.Release_Year Release_Year, RPAD(LPAD(UCASE(L.Actor_Name), 15, '*'), 25, '^') ActorName, L.Title ActorTitle 
+FROM Movies M
+INNER JOIN Lead_Actor L
+ON M.Title = L.Title
+EMIT CHANGES;
+```
+
+### Avg (v.0.2.0)
+```KSQL
+AVG(col1)
+``` 
+Return the average value for a given column.
+```C#
+var query = CreateQbservable()
+  .GroupBy(c => c.RegionCode)
+  .Select(g => g.Avg(c => c.Citizens));
+```
+
+### Min and Max (v.0.2.0)
+```KSQL
+MIN(col1)
+MAX(col1)
+``` 
+Return the minimum/maximum value for a given column and window. Rows that have col1 set to null are ignored.
+```C#
+var queryMin = CreateQbservable()
+  .GroupBy(c => c.RegionCode)
+  .Select(g => g.Min(c => c.Citizens));
+var queryMax = CreateQbservable()
+  .GroupBy(c => c.RegionCode)
+  .Select(g => g.Max(c => c.Citizens));
+```
+
+### Like (v.0.2.0)
+```C#
+using Kafka.DotNet.ksqlDB.KSql.Query.Functions;
+
+Expression<Func<Tweet, bool>> likeExpression = c => KSql.Functions.Like(c.Message, "%santa%");
+
+Expression<Func<Tweet, bool>> likeLCaseExpression = c => KSql.Functions.Like(c.Message.ToLower(), "%santa%".ToLower());
+```
+KSQL
+```KSQL
+"LCASE(Message) LIKE LCASE('%santa%')"
+```
+
+### Arithmetic operations on columns) (v.0.2.0)
+The usual arithmetic operators (+,-,/,*,%) may be applied to numeric types, like INT, BIGINT, and DOUBLE:
+```KSQL
+SELECT USERID, LEN(FIRST_NAME) + LEN(LAST_NAME) AS NAME_LENGTH FROM USERS EMIT CHANGES;
+```
+```C#
+Expression<Func<Person, object>> expression = c => c.FirstName.Length * c.LastName.Length;
+```
+
+### String function - Length (LEN) (v.0.2.0)
+```C#
+Expression<Func<Tweet, int>> lengthExpression = c => c.Message.Length;
+```
+KSQL
+```KSQL
+LEN(Message)
+```
+
+### LPad, RPad, Trim, Substring (v.0.2.0)
+```C#
+using Kafka.DotNet.ksqlDB.KSql.Query.Functions;
+
+Expression<Func<Tweet, string>> expression1 = c => KSql.Functions.LPad(c.Message, 8, "x");
+Expression<Func<Tweet, string>> expression2 = c => KSql.Functions.RPad(c.Message, 8, "x");
+Expression<Func<Tweet, string>> expression3 = c => KSql.Functions.Trim(c.Message);
+Expression<Func<Tweet, string>> expression4 = c => K.Functions.Substring(c.Message, 2, 3);
+```
+KSQL
+```KSQL
+LPAD(Message, 8, 'x')
+RPAD(Message, 8, 'x')
+TRIM(Message)
+Substring(Message, 2, 3)
+```
+
+### Numeric scalar functions - Sign, Sqrt (v.0.2.0)
+
+```C#
+Expression<Func<IKSqlGrouping<int, Rectangle>, object>> expression = l => new { Sqrt = l.Sqrt(c => c.Height) };
+```
+
 **TODO:**
 - [aggregation functions](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/aggregate-functions/) except of count and sum (released in v0.1.0)
-- [windowed aggregations](https://docs.ksqldb.io/en/latest/concepts/time-and-windows-in-ksqldb-queries/)
 - [joining streams and tables](https://docs.ksqldb.io/en/latest/developer-guide/joins/join-streams-and-tables/)
 - rest of the [ksql query syntax](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/) (supported operators etc)
 - backpressure support
