@@ -172,7 +172,7 @@ SELECT * from tweets EMIT CHANGES LIMIT 2;
 ### Subscribe (v0.1.0)
 Providing ```IObserver<T>```:
 ```C#
-using var subscription = new KSqlDBContextOptions(@"http:\\localhost:8088")
+using var subscription = new KSqlDBContext(@"http:\\localhost:8088")
   .CreateQueryStream<Tweet>()
   .Subscribe(new TweetsObserver());
 
@@ -196,7 +196,7 @@ public class TweetsObserver : System.IObserver<Tweet>
 ```
 Providing ```Action<T> onNext, Action<Exception> onError and Action onCompleted```:
 ```C#
-using var subscription = new KSqlDBContextOptions(@"http:\\localhost:8088")
+using var subscription = new KSqlDBContext(@"http:\\localhost:8088")
     .CreateQueryStream<Tweet>()
     .Subscribe(
       onNext: tweetMessage =>
