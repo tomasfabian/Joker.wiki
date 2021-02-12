@@ -137,7 +137,26 @@ Omitting select is equivalent to SELECT *
 
 Array type mapping example (available from v0.3.0):
 ```
-ARRAY<INTEGER> int[]
+ksql: ARRAY<INTEGER>
+C#  : int[]
+```
+Destructuring an array (ksqldb represents the first element of an array as 1):
+```C#
+queryStream
+  .Select(_ => new { FirstItem = new[] {1, 2, 3}[1] })
+```
+Generates the following KSQL:
+```KSQL
+ARRAY[1, 2, 3][1] AS FirstItem
+```
+Array length:
+```C#
+queryStream
+  .Select(_ => new[] {1, 2, 3}.Length)
+```
+Generates the following KSQL:
+```KSQL
+ARRAY_LENGTH(ARRAY[1, 2, 3])
 ```
 
 ### Where (v0.1.0)
@@ -516,9 +535,9 @@ TRIM(Message)
 Substring(Message, 2, 3)
 ```
 
-# v0.3.0 preview
+# v0.3.0
 ```
-Install-Package Kafka.DotNet.ksqlDB -Version 0.3.0-rc.1
+Install-Package Kafka.DotNet.ksqlDB -Version 0.3.0
 ```
 ## Aggregation functions 
 ### EarliestByOffset, LatestByOffset, EarliestByOffsetAllowNulls, LatestByOffsetAllowNull (v.0.3.0)
@@ -535,6 +554,28 @@ KSQL
 EARLIEST_BY_OFFSET(Amount, True) EarliestByOffset
 LATEST_BY_OFFSET(Amount, False) LatestByOffsetAllowNulls
 ```
+
+EARLIEST_BY_OFFSET(col1, earliestN, [ignoreNulls])
+
+Return the earliest N values for the specified column as an ARRAY. The earliest values
+in the partition have the lowest offsets.
+```C#
+await using var context = new KSqlDBContext(@"http:\\localhost:8088");
+
+context.CreateQueryStream<Tweet>()
+  .GroupBy(c => c.Id)
+  .Select(g => new { Id = g.Key, EarliestByOffset = g.EarliestByOffset(c => c.Amount, 2) })
+  .Subscribe(earliest =>
+  {
+    Console.WriteLine($"{earliest.Id} array length: {earliest.EarliestByOffset.Length}");
+  }, error => { Console.WriteLine($"Exception: {error.Message}"); }, () => Console.WriteLine("Completed"));
+```
+Generated KSQL:
+```KSQL
+SELECT Id, EARLIEST_BY_OFFSET(Amount, 2, True) EarliestByOffset 
+FROM Tweets GROUP BY Id EMIT CHANGES;
+```
+
 ### TopK, TopKDistinct, LongCount, Count(column) (v.0.3.0)
 ```C#
 Expression<Func<IKSqlGrouping<int, Transaction>, object>> expression1 = l => new { TopK = l.TopK(c => c.Amount, 2) };
@@ -679,6 +720,47 @@ context.CreateQueryStream<Tweet>()
   .Subscribe(
     message => Console.WriteLine($"{message[0]} - {message[^1]}"), 
     error => Console.WriteLine($"Exception: {error.Message}"));
+```
+
+### Aggregation functions: CollectSet, CollectList, CountDistinct
+```C#
+var subscription = context.CreateQueryStream<Tweet>()
+  .GroupBy(c => c.Id)
+  .Select(g => new { Id = g.Key, Array = g.CollectSet(c => c.Message) })
+  //.Select(g => new { Id = g.Key, Array = g.CollectList(c => c.Message) })
+  .Subscribe(c =>
+  {
+    Console.WriteLine($"{c.Id}:");
+    foreach (var value in c.Array)
+    {
+      Console.WriteLine($"  {value}");
+    }
+  }, exception => { Console.WriteLine(exception.Message); });
+```
+Generated KSQL:
+```KSQL
+SELECT Id, COLLECT_SET(Message) Array 
+FROM Tweets GROUP BY Id EMIT CHANGES;
+
+SELECT Id, COLLECT_LIST(Message) Array 
+FROM Tweets GROUP BY Id EMIT CHANGES;
+```
+
+CountDistinct, LongCountDistinct
+```C#
+var subscription = context.CreateQueryStream<Tweet>()
+  .GroupBy(c => c.Id)
+  // .Select(g => new { Id = g.Key, Count = g.CountDistinct(c => c.Message) })
+  .Select(g => new { Id = g.Key, Count = g.LongCountDistinct(c => c.Message) })
+  .Subscribe(c =>
+  {
+    Console.WriteLine($"{c.Id} - {c.Count}");
+  }, exception => { Console.WriteLine(exception.Message); });
+```
+Generated KSQL:
+```KSQL
+SELECT Id, COUNT_DISTINCT(Message) Count 
+FROM Tweets GROUP BY Id EMIT CHANGES;
 ```
 
 **TODO:**
