@@ -254,7 +254,7 @@ System.IObservable<Tweet> observable = queryStream.ToObservable();
 //The not obvious difference is that the processing is done client side, not server side (ksqldb) as in the case of IQbservable:
 observable.Throttle(TimeSpan.FromSeconds(3)).Subscribe();
 ```
-Client side batching
+WPF client side batching example:
 ```C#
 private static IDisposable ClientSideBatching(KSqlDBContext context)
 {
@@ -263,6 +263,7 @@ private static IDisposable ClientSideBatching(KSqlDBContext context)
     .ToObservable()
     .Buffer(TimeSpan.FromMilliseconds(250), 100)
     .Where(c => c.Count > 0)
+    .ObserveOn(System.Reactive.Concurrency.DispatcherScheduler.Current)
     .Subscribe(tweets =>
     {
       foreach (var tweet in tweets)
