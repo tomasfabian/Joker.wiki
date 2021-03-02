@@ -971,7 +971,7 @@ ON m.Title = l.Title
 EMIT CHANGES;
 ```
 
-# v0.6.0 (WIP/not released):
+# v0.6.0-rc.1:
 ### CASE (v0.6.0)
 - Select a condition from one or more expressions.
 ```C#
