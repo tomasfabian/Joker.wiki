@@ -177,7 +177,7 @@ queryStream
 ```
 Generates the following KSQL:
 ```KSQL
-SELECT STRUCT(X := X, Y := 2) FROM SstreamName EMIT CHANGES;
+SELECT STRUCT(X := X, Y := 2) FROM StreamName EMIT CHANGES;
 ```
 
 Destructure a struct:
@@ -186,7 +186,7 @@ queryStream
   .Select(c => new Point { X = c.X, Y = 2 }.X);
 ```
 ```KSQL
-SELECT STRUCT(X := X, Y := 2)->X FROM SstreamName EMIT CHANGES;
+SELECT STRUCT(X := X, Y := 2)->X FROM StreamName EMIT CHANGES;
 ```
 
 ### Where (v0.1.0)
