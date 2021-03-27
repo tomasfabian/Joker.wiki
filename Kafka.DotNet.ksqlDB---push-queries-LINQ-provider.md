@@ -740,7 +740,7 @@ ROUND(Amount, 3)
 ```
 
 ### Dynamic - calling not supported ksqldb functions (v0.3.0)
-Some of the ksqldb functions have not been implemented yet. This can be circumvented by calling K.Functions.Dynamic with the apropriate function call and its paramaters. The type of the column value is set with C# **as** operator.
+Some of the ksqldb functions have not been implemented yet. This can be circumvented by calling K.Functions.Dynamic with the appropriate function call and its paramaters. The type of the column value is set with C# **as** operator.
 ```C#
 using Kafka.DotNet.ksqlDB.KSql.Query.Functions;
 
@@ -1087,6 +1087,41 @@ using var disposable = context.CreateQuery<Movie>()
     Console.WriteLine();
   }, onError: error => { Console.WriteLine($"Exception: {error.Message}"); }, onCompleted: () => Console.WriteLine("Completed"));
 ```
+
+# v0.7.0.rc.1 (WIP):
+```
+Install-Package Kafka.DotNet.ksqlDB -Version 0.7.0-rc.1
+```
+
+- scalar collection functions: ArrayIntersect, ArrayJoin
+
+### Lexical precedence (v0.7.0)
+You can use parentheses to change the order of evaluation:
+```C#
+await using var context = new KSqlDBContext(@"http:\\localhost:8088");
+
+var query = context.CreateQueryStream<Location>()
+  .Select(c => (c.Longitude + c.Longitude) * c.Longitude);
+```
+
+```KSQL
+SELECT (Longitude + Longitude) * Longitude FROM Locations EMIT CHANGES;
+```
+
+In Where clauses:
+```C#
+await using var context = new KSqlDBContext(@"http:\\localhost:8088");
+
+var query = context.CreateQueryStream<Location>()
+  .Where(c => (c.Latitude == "1" || c.Latitude != "2") && c.Latitude == "3");
+```
+
+```KSQL
+SELECT * FROM Locations
+WHERE ((Latitude = '1') OR (Latitude != '2')) AND (Latitude = '3') EMIT CHANGES;
+```
+
+Redundant brackets are not reduced in the current version
 
 # Nuget
 https://www.nuget.org/packages/Kafka.DotNet.ksqlDB/
