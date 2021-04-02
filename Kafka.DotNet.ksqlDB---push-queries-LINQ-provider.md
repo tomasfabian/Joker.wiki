@@ -308,7 +308,7 @@ private static IDisposable ClientSideBatching(KSqlDBContext context)
 ```
 
 ### ToQueryString (v0.1.0)
-ToQueryString is helpful for debugging purposes. Returns the generated ksql query without executing it.
+ToQueryString is helpful for debugging purposes. It returns the generated ksql query without executing it.
 ```C#
 var ksql = context.CreateQueryStream<Tweet>().ToQueryString();
 
@@ -535,6 +535,7 @@ Return the minimum/maximum value for a given column and window. Rows that have c
 var queryMin = CreateQbservable()
   .GroupBy(c => c.RegionCode)
   .Select(g => g.Min(c => c.Citizens));
+
 var queryMax = CreateQbservable()
   .GroupBy(c => c.RegionCode)
   .Select(g => g.Max(c => c.Citizens));
@@ -1018,7 +1019,7 @@ public static KSqlDBContextOptions CreateQueryStreamOptions(string ksqlDbUrl)
 }
 ```
 
-# TFM netstandard 2.0 (.Net Framework, Xamarin etc.) (v0.6.0)
+# TFM netstandard 2.0 (.Net Framework, NetCoreApp 2.0 etc.) (v0.6.0)
 netstandard 2.0 does not support Http 2.0. Due to this ```IKSqlDBContext.CreateQueryStream<TEntity>``` is not exposed at the current version. 
 For these reasons ```IKSqlDBContext.CreateQuery<TEntity>``` was introduced to provide the same functionality via Http 1.1. 
 
@@ -1088,7 +1089,7 @@ using var disposable = context.CreateQuery<Movie>()
   }, onError: error => { Console.WriteLine($"Exception: {error.Message}"); }, onCompleted: () => Console.WriteLine("Completed"));
 ```
 
-# v0.7.0-rc.1 (WIP):
+# v0.7.0-rc.2 (WIP):
 ```
 Install-Package Kafka.DotNet.ksqlDB -Version 0.7.0-rc.1
 ```
@@ -1122,6 +1123,41 @@ WHERE ((Latitude = '1') OR (Latitude != '2')) AND (Latitude = '3') EMIT CHANGES;
 ```
 
 Redundant brackets are not reduced in the current version
+
+### Raw string KSQL query execution (v0.7.0)
+The following examples show how to execute ksql queries from strings:
+```C#
+string ksql = @"SELECT * FROM Movies
+WHERE Title != 'E.T.' EMIT CHANGES LIMIT 2;";
+
+QueryParameters queryParameters = new QueryParameters
+{
+  Sql = ksql,
+  [QueryParameters.AutoOffsetResetPropertyName] = "earliest",
+};
+
+await using var context = new KSqlDBContext(@"http:\\localhost:8088");
+
+var moviesSource = context.CreateQuery<Movie>(queryParameters)
+  .ToObservable();
+```
+
+Query stream:
+```C#
+string ksql = @"SELECT * FROM Movies
+WHERE Title != 'E.T.' EMIT CHANGES LIMIT 2;";
+
+QueryStreamParameters queryStreamParameters = new QueryStreamParameters
+{
+  Sql = ksql,
+  [QueryStreamParameters.AutoOffsetResetPropertyName] = "earliest",
+};
+
+await using var context = new KSqlDBContext(@"http:\\localhost:8088");
+
+var source = context.CreateQueryStream<Movie>(queryStreamParameters)
+  .ToObservable();
+```
 
 # Nuget
 https://www.nuget.org/packages/Kafka.DotNet.ksqlDB/
