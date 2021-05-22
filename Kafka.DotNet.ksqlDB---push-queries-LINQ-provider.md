@@ -27,18 +27,35 @@ Console.WriteLine("Press any key to stop the subscription");
 Console.ReadKey();
 ```
 
-In the above mentioned code snippet everything runs server side except of the ``` IQbservable<TEntity>.Subscribe``` method. It subscribes to your ksqlDB stream created in the following manner:
-```SQL
-CREATE STREAM tweets(id INT, message VARCHAR)
-  WITH (kafka_topic='tweetsTopic', value_format='JSON', partitions=1);
-```
-
 LINQ code written in C# from the sample is equivalent to this ksql query:
 ```SQL
 SELECT Message, Id FROM Tweets
 WHERE Message != 'Hello world' OR Id = 1 
 EMIT CHANGES 
 LIMIT 2;
+```
+
+In the above mentioned code snippet everything runs server side except of the ``` IQbservable<TEntity>.Subscribe``` method. It subscribes to your ksqlDB stream created in the following manner:
+```C#
+EntityCreationMetadata metadata = new()
+{
+  KafkaTopic = nameof(Tweet),
+  Partitions = 1,
+  Replicas = 1
+};
+
+var httpClientFactory = new HttpClientFactory(new Uri(@"http:\\localhost:8088"));
+var restApiClient = new KSqlDbRestApiClient(httpClientFactory);
+      
+var httpResponseMessage = await restApiClient.CreateOrReplaceStreamAsync<Tweet>(metadata);
+```
+
+CreateOrReplaceStreamAsync executes the following statement:
+```SQL
+CREATE OR REPLACE STREAM Tweets (
+	Id INT,
+	Message VARCHAR
+) WITH ( KAFKA_TOPIC='Tweet', VALUE_FORMAT='Json', PARTITIONS='1', REPLICAS='1' );
 ```
 
 Run the following insert statements to stream some messages with your ksqldb-cli
@@ -49,15 +66,32 @@ docker exec -it $(docker ps -q -f name=ksqldb-cli) ksql http://localhost:8088
 INSERT INTO tweets (id, message) VALUES (1, 'Hello world');
 INSERT INTO tweets (id, message) VALUES (2, 'ksqlDB rulez!');
 ```
-Sample project can be found under [Examples/Kafka](https://github.com/tomasfabian/Joker/tree/master/Samples/Kafka/Kafka.DotNet.ksqlDB.Sample) solution folder in Joker.sln or Joker.DotNet5.sln 
 
+or insert a record from C#:
+```C#
+var ksqlDbUrl = @"http:\\localhost:8088";
+
+var httpClientFactory = new HttpClientFactory(new Uri(ksqlDbUrl));
+
+var responseMessage = await new KSqlDbRestApiClient(httpClientFactory)
+  .InsertIntoAsync(new Tweet { Id = 2, Message = "ksqlDB rulez!" });
+```
+
+Sample project can be found under [Samples](https://github.com/tomasfabian/Kafka.DotNet.ksqlDB/tree/main/Samples/Kafka.DotNet.ksqlDB.Sample) solution folder in Kafka.DotNet.ksqlDb.sln 
 
 
 **External dependencies:**
 - [kafka broker](https://kafka.apache.org/intro) and [ksqlDB-server](https://ksqldb.io/overview.html) 0.14.0
 
+Clone the repository
+```
+git clone https://github.com/tomasfabian/Kafka.DotNet.ksqlDB.git
+```
 
-CD to [Examples/Kafka](https://github.com/tomasfabian/Joker/tree/master/Samples/Kafka/Kafka.DotNet.ksqlDB.Sample)
+CD to [Samples](https://github.com/tomasfabian/Kafka.DotNet.ksqlDB/tree/main/Samples/Kafka.DotNet.ksqlDB.Sample)
+```
+CD Samples\Kafka.DotNet.ksqlDB.Sample\
+```
 
 run in command line:
 
@@ -518,7 +552,7 @@ INNER JOIN Lead_Actor L
 ON M.Title = L.Title
 EMIT CHANGES;
 ```
-` `
+
 > ⚠ There is a known limitation in the early access versions (bellow 1.0). 
 The Key column, in this case movie.Title, has to be aliased Title = movie.Title, otherwise the deserialization won't be able to map the unknown column name M_TITLE. 
 
@@ -1298,14 +1332,14 @@ Executes arbitrary [statements](https://docs.ksqldb.io/en/latest/developer-guide
 ```C#
 async Task<HttpResponseMessage> ExecuteAsync(string statement)
 {
-	KSqlDbStatement ksqlDbStatement = new(statement);
+  KSqlDbStatement ksqlDbStatement = new(statement);
 
-	var httpResponseMessage = await restApiClient.ExecuteStatementAsync(ksqlDbStatement)
-		.ConfigureAwait(false);
+  var httpResponseMessage = await restApiClient.ExecuteStatementAsync(ksqlDbStatement)
+    .ConfigureAwait(false);
 
-	string responseContent = await httpResponseMessage.Content.ReadAsStringAsync();
+  string responseContent = await httpResponseMessage.Content.ReadAsStringAsync();
 
-	return httpResponseMessage;
+  return httpResponseMessage;
 }
 ```
 
@@ -1529,17 +1563,18 @@ CREATE TABLE MyMovies (
 ```C#
 class Transaction
 {
-	[Kafka.DotNet.ksqlDB.KSql.RestApi.Statements.Annotations.Decimal(2, 3)]
-	public decimal Amount { get; set; }
+  [Kafka.DotNet.ksqlDB.KSql.RestApi.Statements.Annotations.Decimal(3, 2)]
+  public decimal Amount { get; set; }
 }
 ```
+Generated KSQL:
 ```KSQL
-Amount DECIMAL(2,3)
+Amount DECIMAL(3,2)
 ```
 
 # v1.0.0:
 ```
-Install-Package Kafka.DotNet.ksqlDB -Version 1.0.0-rc.1
+Install-Package Kafka.DotNet.ksqlDB -Version 1.0.0
 ```
 ### Insert Into (v1.0.0)
 [Insert values](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/insert-values/) - Produce a row into an existing stream or table and its underlying topic based on explicitly specified values.
@@ -1554,14 +1589,52 @@ var movie = new Movie() { Id = 1, Release_Year = 1988, Title = "Title" };
 var response = await restApiClient.InsertIntoAsync(movie);
 ```
 
+Properties and fields decorated with the IgnoreByInsertsAttribute are not part of the insert statements:
+```C#
+public class Movie
+{
+  [Kafka.DotNet.ksqlDB.KSql.RestApi.Statements.Annotations.Key]
+  public int Id { get; set; }
+  public string Title { get; set; }
+  public int Release_Year { get; set; }
+	
+  [Kafka.DotNet.ksqlDB.KSql.RestApi.Statements.Annotations.IgnoreByInserts]
+  public int IgnoredProperty { get; set; }
+}
+```
+
 Generated KSQL:
 ```KSQL
 INSERT INTO Movies (Title, Id, Release_Year) VALUES ('Title', 1, 1988);
 ```
 
-**Breaking changes.** In order to improve the v1.0 release the following methods and properties were renamed:
+### Insert values - FormatDoubleValue and FormatDecimalValue (v1.0.0)
+```C#
+var insertProperties = new InsertProperties()
+{
+  FormatDoubleValue = value => value.ToString("E1", CultureInfo.InvariantCulture),
+  FormatDecimalValue = value => value.ToString(CultureInfo.CreateSpecificCulture("en-GB"))
+};
 
-IKSqlDbRestApiClient interface:
+public static readonly Tweet Tweet1 = new()
+{
+  Id = 1,
+  Amount = 0.00042, 
+  AccountBalance = 533333333421.6332M
+};
+
+await restApiProvider.InsertIntoAsync(tweet, insertProperties);
+```
+
+Generated KSQL statement:
+```KSQL
+INSERT INTO tweetsTest (Id, Amount, AccountBalance) VALUES (1, 4.2E-004, 533333333421.6332);
+```
+
+# **Breaking changes.**
+In order to improve the v1.0.0 release the following methods and properties were renamed:
+
+IKSqlDbRestApiClient interface changes:
 ```
 | v.0.11.0                      | v1.0.0                        |
 |---------------------------------------------------------------|
@@ -1577,29 +1650,93 @@ KSQL documentation refers to stream or table name in FROM as [from_item](https:/
 IKSqlDBContext.CreateQuery<TEntity>(string streamName = null)
 IKSqlDBContext.CreateQueryStream<TEntity>(string streamName = null)
 ```
-streamName parameters were renamed:
+streamName parameters were renamed to fromItemName:
 ```
 IKSqlDBContext.CreateQuery<TEntity>(string fromItemName = null)
 IKSqlDBContext.CreateQueryStream<TEntity>(string fromItemName = null)
-
+```
+```
 QueryContext.StreamName property was renamed to QueryContext.FromItemName
 Source.Of parameter streamName was renamed to fromItemName
 KSqlDBContextOptions.ShouldPluralizeStreamName was renamed to ShouldPluralizeFromItemName
 ```
 
-Record.RowTime was decorated with IgnoreAttribute
+Record.RowTime was decorated with IgnoreByInsertsAttribute
+
+> ⚠  From version 1.0.0 the overriden from item names are pluralized, too. 
+Join items are also affected by this breaking change. This breaking change can cause runtime exceptions for users updating from lower versions. In case that you have never used custom singular from-item names, your code won't be affected, see the example below:
+```
+var contextOptions = new KSqlDBContextOptions(@"http:\\localhost:8088")
+{
+  //Default value:  
+  //ShouldPluralizeFromItemName = true
+};
+
+var query = new KSqlDBContext(contextOptions)
+  .CreateQueryStream<Tweet>("Tweet")
+  .ToQueryString();
+```
+
+KSQL generated since v 1.0
+```KSQL
+SELECT * FROM Tweets EMIT CHANGES;
+```
+
+KSQL generated before v 1.0
+```KSQL
+SELECT * FROM Tweet EMIT CHANGES;
+```
+
+# v1.1.0-rc.1 (WIP):
+```
+Install-Package Kafka.DotNet.ksqlDB -Version 1.1.0-rc.1
+```
+
+### CAST - ToString (v1.1.0)
+Converts any type to its string representation.
+
+```C#
+var query = context.CreateQueryStream<Movie>()
+  .GroupBy(c => c.Title)
+  .Select(c => new { Title = c.Key, Concatenated = K.Functions.Concat(c.Count().ToString(), "_Hello") });
+```
+
+```KSQL
+SELECT Title, CONCAT(CAST(COUNT(*) AS VARCHAR), '_Hello') Concatenated FROM Movies GROUP BY Title EMIT CHANGES;
+```
+
+### CAST - convert string to numeric types (v1.1.0)
+```C#
+using System;
+using Kafka.DotNet.ksqlDB.KSql.Query.Functions;
+
+Expression<Func<Tweet, int>> stringToInt = c => KSQLConvert.ToInt32(c.Message);
+Expression<Func<Tweet, long>> stringToLong = c => KSQLConvert.ToInt64(c.Message);
+Expression<Func<Tweet, decimal>> stringToDecimal = c => KSQLConvert.ToDecimal(c.Message, 10, 2);
+Expression<Func<Tweet, double>> stringToDouble = c => KSQLConvert.ToDouble(c.Message);
+```
+
+```KSQL
+CAST(Message AS INT)
+CAST(Message AS BIGINT)
+CAST(Message AS DECIMAL(10, 2))
+CAST(Message AS DOUBLE)
+```
+
+### Concat (v1.1.0)
+```C#
+Expression<Func<Tweet, string>> expression = c => K.Functions.Concat(c.Message, "_Value");
+```
 
 # LinqPad samples
-[Push Query](https://github.com/tomasfabian/Joker/blob/master/Samples/Kafka/Kafka.DotNet.ksqlDB.LinqPad/kafka.dotnet.ksqldb.linq)
+[Push Query](https://github.com/tomasfabian/Kafka.DotNet.ksqlDB/tree/main/Samples/Kafka.DotNet.ksqlDB.LinqPad/kafka.dotnet.ksqldb.linq)
 
-[Pull Query](https://github.com/tomasfabian/Joker/blob/master/Samples/Kafka/Kafka.DotNet.ksqlDB.LinqPad/kafka.dotnet.ksqldb.pull-query.linq)
+[Pull Query](https://github.com/tomasfabian/Kafka.DotNet.ksqlDB/tree/main/Samples/Kafka.DotNet.ksqlDB.LinqPad/kafka.dotnet.ksqldb.pull-query.linq)
 
 # Nuget
 https://www.nuget.org/packages/Kafka.DotNet.ksqlDB/
 
 **TODO:**
-- [CREATE STREAM](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/create-stream/)
-- [CREATE TABLE](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/create-table/)
 - [CREATE STREAM AS SELECT](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/create-stream-as-select/) - [ WITHIN [(before TIMEUNIT, after TIMEUNIT) | N TIMEUNIT] ]
 - [CREATE TABLE AS SELECT](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/create-table-as-select/) - EMIT output_refinement
 - rest of the [ksql query syntax](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/) (supported operators etc)
@@ -1611,3 +1748,12 @@ https://www.nuget.org/packages/Kafka.DotNet.ksqlDB/
 [Aggregation functions](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/aggregate-functions/)
 
 [Push query](https://docs.ksqldb.io/en/latest/developer-guide/ksqldb-reference/select-push-query/)
+
+# Acknowledgements:
+- [Microsoft.Extensions.DependencyInjection](https://www.nuget.org/packages/Microsoft.Extensions.DependencyInjection/)
+- [Pluralize.NET](https://www.nuget.org/packages/Pluralize.NET/)
+- [System.Interactive.Async](https://www.nuget.org/packages/System.Interactive.Async/)
+- [System.Reactive](https://www.nuget.org/packages/System.Reactive/)
+- [System.Text.Json](https://www.nuget.org/packages/System.Text.Json/)
+
+- [ksql](https://github.com/confluentinc/ksql)
