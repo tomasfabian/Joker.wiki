@@ -1,15 +1,15 @@
-# Joker Model-View-ViewModel:
+# Joker Model-View-ViewModel
 Reactive view models for data changes
 
 * [Joker.MVVM wiki](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Joker.MVVM)
 
 Install-Package Joker.MVVM
 
-# Joker OData:
+# Joker OData
 Plumbing code for OData web services. Support for batching and end points. Please help out the community by sharing your suggestions and code improvements:
 * [Joker.OData wiki](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Joker.OData)
 
-# Preview:
+# Preview
 [Redis TableDependency status notifier](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Redis-TableDependency-status-notifier---preview)
 Sql server data changes refresher via Redis with End to end reconnections
 
@@ -20,7 +20,7 @@ I don't think so.
 
 Please use data streaming and process it with the help of reactive programming and event driven paradigms. 
 
-## Install:
+## Install
 https://www.nuget.org/packages/SqlTableDependency.Extensions/
 
 Install-Package SqlTableDependency.Extensions
@@ -29,30 +29,30 @@ or
 
 dotnet add package SqlTableDependency.Extensions --version 3.0.0
 
-## See:
+## Overview:
 Following package is based on christiandelbianco's SqlTableDependency:
 https://github.com/christiandelbianco/monitor-table-change-with-sqltabledependency
 
 SqlTableDependency.Extension.SqlTableDependencyProvider provides periodic reconnections in case of any error, like lost connection etc.
 
 Currently there are 3 LifetimeScopes:
-## ConnectionScope:
+## ConnectionScope
 In case that the connection is lost, database objects will be deleted after timeout period or during disposal. During all reconnections the database objects are newly (re)created.
 
-## ApplicationScope:
+## ApplicationScope
 In case that the connection is lost, database objects will be deleted only after timeout period. After reconnection the database objects are recreated in case that the conversation handle does not exist anymore. Otherwise the database objects are preserved and reused. If the application was closed the conversation will not continue after app restart. You shouldn't lost data changes within the timeout period. The messages will be delivered after the reconnection.
 
-## UniqueScope:
+## UniqueScope
 In case that the connection is lost, database objects will be deleted only after timeout period. After reconnection the database objects are recreated only in case, that the conversation handle does not exist anymore. Otherwise the database objects are preserved and reused. If the application was closed and the conversation was not cleaned it will be reused after app restarts. You shouldn't lost data changes within the timeout period. The messages will be delivered after the reconnection.
 
 [Wiki Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Samples)
 
 ## Docker for external dependencies:
-MS SQL Server 2017:
+MS SQL Server 2017
 ```
 docker run --name sql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1401:1433 -d mcr.microsoft.com/mssql/server:2017-latest
 ```
-Redis latest:
+Redis latest
 ```
 docker run --name redis-server -p 6379:6379 -d redis
 ```
@@ -62,7 +62,7 @@ Package Manager Console (Default project => Examples\Samples.Data):
 ```
 Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose
 ```
-## Basic usage:
+## Basic usage
 
 Enable Service Broker in MS SQL SERVER
 
