@@ -29,7 +29,7 @@ or
 
 dotnet add package SqlTableDependency.Extensions --version 3.0.0
 
-## Overview:
+## Overview
 Following package is based on christiandelbianco's SqlTableDependency:
 https://github.com/christiandelbianco/monitor-table-change-with-sqltabledependency
 
@@ -47,7 +47,7 @@ In case that the connection is lost, database objects will be deleted only after
 
 [Wiki Samples](https://github.com/tomasfabian/SqlTableDependency.Extensions/wiki/Samples)
 
-## Docker for external dependencies:
+## Docker for external dependencies
 MS SQL Server 2017
 ```
 docker run --name sql -e "ACCEPT_EULA=Y" -e "SA_PASSWORD=<YourNewStrong@Passw0rd>" -p 1401:1433 -d mcr.microsoft.com/mssql/server:2017-latest
@@ -57,7 +57,7 @@ Redis latest
 docker run --name redis-server -p 6379:6379 -d redis
 ```
 
-## Examples Entity Framework migrations:
+## Examples Entity Framework migrations
 Package Manager Console (Default project => Examples\Samples.Data):
 ```
 Update-Database -ConnectionString "Server=127.0.0.1,1401;User Id = SA;Password=<YourNewStrong@Passw0rd>;Initial Catalog = Test;" -ConnectionProviderName "System.Data.SqlClient" -ProjectName Sample.Data -verbose
